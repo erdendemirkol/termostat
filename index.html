@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Thermostat</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Thermostat">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#14110f">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, warm, product-grade. IDEA: the device's own OLED face, enlarged — one big number glowing on a dark panel.
+   PICTURE: a warm ring that fills toward the target and pulses amber while heating. COLOUR: charcoal, ember amber, cool blue for idle.
+   TYPE: Inter Tight, big tabular numerals. LAYOUT: one column, dial first, controls under the thumb, schedule and settings below. */
+:root{--bg:#14110f;--panel:#1e1a17;--line:#2e2924;--ink:#f3efe9;--mute:#a39a90;--heat:#ff8a3d;--cool:#6db3ff;--ok:#58d68d;--bad:#ff6b6b}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Inter Tight",system-ui,-apple-system,sans-serif}
+body{padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 24px);overflow-x:clip}
+.wrap{max-width:520px;margin:0 auto;padding:0 18px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;padding:14px 0 6px}
+.top h1{font-size:20px;margin:0;font-weight:600;letter-spacing:-.01em}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--mute);background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:6px 11px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mute)}
+.dot.on{background:var(--ok)}.dot.off{background:var(--bad)}
+.gear{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center}
+</style>
+<div class="wrap">
+  <div class="top">
+    <h1>Thermostat</h1>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="pill"><span class="dot" id="dot"></span><span id="conn">Not connected</span></span>
+      <button class="gear" id="gearBtn" aria-label="Connection settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+.dial{position:relative;aspect-ratio:1;max-width:340px;margin:8px auto 0}
+.dial svg{position:absolute;inset:0;width:100%;height:100%}
+.dial .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.lbl{font-size:13px;color:var(--mute);letter-spacing:.01em}
+.big{font-size:clamp(64px,22vw,96px);font-weight:600;line-height:1;letter-spacing:-.04em}
+.big sup{font-size:.32em;font-weight:500;vertical-align:.95em;margin-left:2px;letter-spacing:0}
+.subc{font-size:15px;color:var(--mute);margin-top:6px}
+.state{margin-top:12px;font-size:14px;font-weight:600;padding:5px 12px;border-radius:99px;background:#26211d;color:var(--cool)}
+.state.heat{color:#1b120b;background:var(--heat);animation:glow 1.8s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 22px 2px #ff8a3d88}}
+.facts{display:flex;justify-content:center;gap:20px;color:var(--mute);font-size:14px;margin-top:4px;flex-wrap:wrap}
+.facts b{color:var(--ink);font-weight:600}
+</style>
+<div class="wrap">
+  <div class="dial">
+    <svg id="ring" viewBox="0 0 200 200" aria-hidden="true">
+      <circle cx="100" cy="100" r="88" fill="none" stroke="#2a2420" stroke-width="10" stroke-linecap="round" stroke-dasharray="415 553" transform="rotate(135 100 100)"/>
+      <circle id="arc" cx="100" cy="100" r="88" fill="none" stroke="var(--cool)" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 553" transform="rotate(135 100 100)" style="transition:stroke-dasharray .6s ease,stroke .4s"/>
+      <circle id="knob" cx="100" cy="12" r="7" fill="var(--ink)" style="transition:transform .6s ease" transform-origin="100 100"/>
+    </svg>
+    <div class="c">
+      <div class="lbl">Room</div>
+      <div class="big num" id="room">--<sup>°F</sup></div>
+      <div class="subc num" id="roomC">-- °C</div>
+      <div class="state" id="state">Waiting…</div>
+    </div>
+  </div>
+  <div class="facts num"><span>Humidity <b id="hum">--</b></span><span id="batWrap" hidden>Battery <b id="bat">--</b></span><span id="clockWrap" hidden>Device <b id="clock">--</b></span></div>
+</div>
+
+<style>
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:16px}
+.tgt{display:grid;grid-template-columns:64px 1fr 64px;align-items:center;gap:10px}
+.step{height:64px;border-radius:16px;border:1px solid var(--line);background:#27221e;font-size:30px;font-weight:500;line-height:1}
+.step:active{background:#332c26}
+.tgtv{text-align:center}
+.tgtv .v{font-size:40px;font-weight:600;letter-spacing:-.02em}
+.next{font-size:14px;color:var(--mute);text-align:center;margin-top:10px}
+.hold{display:none;margin:10px auto 0;border:1px solid var(--line);background:transparent;border-radius:99px;padding:8px 14px;font-size:14px;color:var(--heat)}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px;background:#191512;padding:5px;border-radius:14px}
+.seg button{border:0;background:transparent;padding:11px 0;border-radius:10px;font-size:14px;font-weight:500;color:var(--mute);min-height:44px}
+.seg button.sel{background:var(--ink);color:#14110f}
+</style>
+<div class="wrap">
+  <div class="card">
+    <div class="tgt">
+      <button class="step" id="minus" aria-label="Lower target">−</button>
+      <div class="tgtv"><div class="lbl" id="tgtLbl">Target</div><div class="v num" id="tgt">--</div></div>
+      <button class="step" id="plus" aria-label="Raise target">+</button>
+    </div>
+    <div class="next num" id="next"></div>
+    <button class="hold" id="resume">Hold active · Resume schedule</button>
+    <div class="seg" id="modes">
+      <button data-m="schedule">Schedule</button><button data-m="manual">Manual</button><button data-m="away">Away</button><button data-m="off">Off</button>
+    </div>
+  </div>
+</div>
+
+<style>
+.hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.hd h2{font-size:18px;margin:0;font-weight:600}
+.tabs{display:flex;gap:4px;background:#191512;padding:4px;border-radius:12px}
+.tabs button{border:0;background:transparent;color:var(--mute);padding:8px 12px;border-radius:9px;font-size:14px;min-height:40px}
+.tabs button.sel{background:#2e2924;color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.pname{font-weight:600}
+.pctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+input[type=time]{background:#27221e;border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:16px;min-height:44px;color-scheme:dark}
+.mini{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.mini button{width:38px;height:42px;border:0;background:#27221e;font-size:20px}
+.mini span{width:64px;text-align:center;font-weight:600}
+.sw{position:relative;width:50px;height:30px;border-radius:99px;background:#3a332d;border:0;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw.on{background:var(--ok)}.sw.on::after{transform:translateX(20px)}
+.srow{padding:12px 0;border-top:1px solid var(--line)}.srow:first-child{border-top:0}
+.shead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.srow .pctl{justify-content:space-between;flex-wrap:nowrap}.srow input[type=time]{flex:1}
+.off .pctl input,.off .pctl .mini{opacity:.35;pointer-events:none}
+.save{width:100%;margin-top:12px;border:0;border-radius:14px;background:var(--heat);color:#1b120b;font-weight:700;padding:14px;min-height:50px}
+.save:disabled{background:#3a332d;color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+</style>
+<div class="wrap">
+  <div class="card">
+    <div class="hd"><h2>Schedule</h2><div class="tabs" id="dayTabs"><button data-d="weekday" class="sel">Weekdays</button><button data-d="weekend">Weekend</button></div></div>
+    <div id="sched"><div class="note">Schedule appears once the thermostat is online.</div></div>
+    <button class="save" id="saveSched" disabled>Save schedule</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="card">
+    <div class="hd"><h2>Settings</h2></div>
+    <div id="cfg"><div class="note">Settings appear once the thermostat is online.</div></div>
+  </div>
+  <p class="note" style="text-align:center;margin-top:18px">Works at home and away · via your EMQX broker</p>
+</div>
+
+<style>
+.sheet{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheet.show{display:flex}
+.sheet .box{background:var(--panel);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom) + 20px);border:1px solid var(--line)}
+.sheet h3{margin:0 0 4px;font-size:18px}
+.field{display:block;margin-top:12px}
+.field span{font-size:13px;color:var(--mute)}
+.field input{width:100%;margin-top:4px;background:#27221e;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px}
+.err{color:var(--bad);font-size:14px;margin-top:8px;min-height:20px}
+</style>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
+  <form class="box" id="connForm">
+    <h3 id="shT">Connect to your thermostat</h3>
+    <div class="note">Stored only on this phone.</div>
+    <label class="field"><span>Broker address</span><input id="fHost" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    <label class="field"><span>Username</span><input id="fUser" autocomplete="username" autocapitalize="off"></label>
+    <label class="field"><span>Password</span><input id="fPass" type="password" autocomplete="current-password"></label>
+    <div class="err" id="fErr"></div>
+    <button class="save" type="submit">Connect</button>
+    <button type="button" class="hold" id="closeSheet" style="display:block">Cancel</button>
+  </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const BASE = 'erden/termostat';
+const DEF_HOST = 'n0694149.aka.us-east-1.emqxsl.com';
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
+                set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+
+const cToF = c => c * 9 / 5 + 32, fToC = f => (f - 32) * 5 / 9;
+const half = v => Math.round(v * 2) / 2;
+const fmtH = v => { const h = half(v); return Number.isInteger(h) ? String(h) : h.toFixed(1); };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let client = null, online = false, st = null, prog = null, cfg = null, day = 'weekday', draft = null, tgtTimer = null, pendingTgt = null;
+
+function setConn(text, cls) { $('conn').textContent = text; $('dot').className = 'dot ' + (cls || ''); }
+
+function connect() {
+  const host = store.get('host', DEF_HOST), user = store.get('user', ''), pass = store.get('pass', '');
+  if (!user || !pass) { openSheet(); return; }
+  if (client) { try { client.end(true); } catch (e) {} }
+  setConn('Connecting…');
+  client = mqtt.connect('wss://' + host + ':8084/mqtt', { username: user, password: pass, clientId: 'phone-' + Math.random().toString(16).slice(2, 10), reconnectPeriod: 4000, connectTimeout: 8000, clean: true });
+  client.on('connect', () => { setConn(online ? 'Online' : 'Broker OK', online ? 'on' : ''); client.subscribe(BASE + '/+', { qos: 1 }); });
+  client.on('reconnect', () => setConn('Reconnecting…'));
+  client.on('offline', () => setConn('Offline', 'off'));
+  client.on('error', e => { setConn('Login failed', 'off'); $('fErr').textContent = (e && e.message) || 'Connection error'; });
+  client.on('message', (topic, msg) => {
+    const key = topic.slice(BASE.length + 1), text = msg.toString();
+    if (key === 'online') { online = text === '1'; setConn(online ? 'Online' : 'Thermostat offline', online ? 'on' : 'off'); return; }
+    let d; try { d = JSON.parse(text); } catch (e) { return; }
+    if (key === 'durum') { st = d; renderState(); }
+    if (key === 'program') { prog = d; if (!draft) draft = JSON.parse(JSON.stringify(d)); renderSched(); }
+    if (key === 'ayar') { cfg = d; renderCfg(); }
+  });
+}
+function send(obj) { if (client && client.connected) client.publish(BASE + '/komut', JSON.stringify(obj), { qos: 1 }); }
+
+function renderState() {
+  if (!st) return;
+  const has = typeof st.t === 'number';
+  $('room').innerHTML = (has ? esc(fmtH(cToF(st.t))) : '--') + '<sup>°F</sup>';
+  $('roomC').textContent = has ? fmtH(st.t) + ' °C' : '-- °C';
+  $('hum').textContent = typeof st.h === 'number' ? st.h + '%' : '--';
+  $('batWrap').hidden = typeof st.bat !== 'number';
+  if (typeof st.bat === 'number') $('bat').textContent = st.bat + '%' + (st.chg ? ' ⚡' : '');
+  $('clockWrap').hidden = !st.clock; if (st.clock) $('clock').textContent = st.clock;
+  const off = st.mode === 'off';
+  const s = $('state');
+  s.textContent = off ? 'Heat off' : st.heat ? 'Heating' : 'Idle';
+  s.className = 'state' + (st.heat ? ' heat' : '');
+  if (pendingTgt === null) $('tgt').textContent = off ? '--' : fmtH(cToF(st.tgt)) + '°';
+  $('tgtLbl').textContent = st.mode === 'away' ? 'Away target' : st.hold ? 'Target (hold)' : 'Target';
+  $('next').textContent = st.mode === 'schedule' && st.next && !st.hold ? 'Next: ' + st.next + ' → ' + fmtH(cToF(st.nextT)) + '°F' : st.mode === 'away' ? 'Away mode keeps the house at this temperature' : '';
+  $('resume').style.display = st.mode === 'schedule' && st.hold ? 'block' : 'none';
+  for (const b of $('modes').children) b.classList.toggle('sel', b.dataset.m === st.mode);
+  // ring: 50..86 F
+  const f = has ? cToF(st.t) : 50, p = Math.max(0, Math.min(1, (f - 50) / 36));
+  $('arc').setAttribute('stroke-dasharray', (415 * p).toFixed(1) + ' 553');
+  $('arc').style.stroke = st.heat ? 'var(--heat)' : 'var(--cool)';
+  if (!off) { const tp = Math.max(0, Math.min(1, (cToF(st.tgt) - 50) / 36)); $('knob').setAttribute('transform', 'rotate(' + (-135 + 270 * tp) + ' 100 100)'); }
+}
+
+function bumpTarget(dir) {
+  if (!st) return;
+  const base = pendingTgt !== null ? pendingTgt : half(cToF(st.tgt));
+  pendingTgt = Math.max(50, Math.min(86, base + dir * 0.5));
+  $('tgt').textContent = fmtH(pendingTgt) + '°';
+  clearTimeout(tgtTimer);
+  tgtTimer = setTimeout(() => { send({ tgt: Math.round(fToC(pendingTgt) * 10) / 10 }); pendingTgt = null; }, 700);
+}
+
+function renderSched() {
+  for (const b of $('dayTabs').children) b.classList.toggle('sel', b.dataset.d === day);
+  if (!draft) return;
+  $('sched').innerHTML = draft[day].map((p, i) => {
+    const t = String(p.h).padStart(2, '0') + ':' + String(p.m).padStart(2, '0');
+    return '<div class="srow' + (p.on ? '' : ' off') + '"><div class="shead"><span class="pname">' + esc(p.name) + '</span>' +
+      '<button class="sw' + (p.on ? ' on' : '') + '" data-i="' + i + '" data-k="on" aria-label="' + esc(p.name) + ' on or off"></button></div>' +
+      '<div class="pctl"><input type="time" step="900" value="' + t + '" data-i="' + i + '" data-k="time" aria-label="' + esc(p.name) + ' time">' +
+      '<div class="mini"><button data-i="' + i + '" data-k="dn" aria-label="Colder">−</button><span class="num">' + fmtH(cToF(p.t)) + '°F</span><button data-i="' + i + '" data-k="up" aria-label="Warmer">+</button></div></div></div>';
+  }).join('');
+  $('saveSched').disabled = JSON.stringify(draft) === JSON.stringify(prog);
+}
+
+const CFG = [
+  { k: 'sound', name: 'Sound', type: 'sw' },
+  { k: 'reachBeep', name: 'Beep when target reached', type: 'sw' },
+  { k: 'humHi', name: 'Humidity above', type: 'pct', min: 40, max: 90 },
+  { k: 'humLo', name: 'Humidity below', type: 'pct', min: 15, max: 60 },
+  { k: 'offsetF', name: 'Temperature offset', type: 'off' },
+  { k: 'awayT', name: 'Away temperature', type: 'temp' }
+];
+function cfgVal(c) {
+  const v = cfg[c.k];
+  if (c.type === 'pct') return v ? v + '%' : 'Off';
+  if (c.type === 'off') return (v > 0 ? '+' : '') + v.toFixed(1) + '°F';
+  if (c.type === 'temp') return fmtH(cToF(v)) + '°F';
+  return '';
+}
+function renderCfg() {
+  if (!cfg) return;
+  $('cfg').innerHTML = CFG.map(c => '<div class="row"><div class="pname" style="font-weight:500">' + c.name + '</div><div class="pctl">' +
+    (c.type === 'sw' ? '<button class="sw' + (cfg[c.k] ? ' on' : '') + '" data-c="' + c.k + '" aria-label="' + c.name + '"></button>'
+      : '<div class="mini"><button data-c="' + c.k + '" data-dir="-1" aria-label="Decrease">−</button><span class="num" style="width:72px">' + esc(cfgVal(c)) + '</span><button data-c="' + c.k + '" data-dir="1" aria-label="Increase">+</button></div>') +
+    '</div></div>').join('');
+}
+function changeCfg(k, dir) {
+  const c = CFG.find(x => x.k === k), v = cfg[k]; let n;
+  if (c.type === 'sw') n = v ? 0 : 1;
+  if (c.type === 'pct') { n = v ? v + dir * 5 : (dir > 0 ? c.min : 0); if (n < c.min) n = 0; if (n > c.max) n = c.max; }
+  if (c.type === 'off') n = Math.max(-5, Math.min(5, v + dir * 0.5));
+  if (c.type === 'temp') n = Math.round(fToC(Math.max(50, Math.min(86, half(cToF(v)) + dir * 0.5))) * 10) / 10;
+  cfg[k] = n; renderCfg(); send({ cfg: { [k]: n } });
+}
+
+// ---- events
+$('minus').onclick = () => bumpTarget(-1);
+$('plus').onclick = () => bumpTarget(1);
+$('resume').onclick = () => send({ mode: 'resume' });
+$('modes').onclick = e => { const m = e.target.dataset.m; if (m) { send({ mode: m }); if (st) { st.mode = m; st.hold = false; renderState(); } } };
+$('dayTabs').onclick = e => { if (e.target.dataset.d) { day = e.target.dataset.d; renderSched(); } };
+$('sched').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !draft) return;
+  const p = draft[day][+b.dataset.i];
+  if (b.dataset.k === 'on') p.on = p.on ? 0 : 1;
+  if (b.dataset.k === 'up' || b.dataset.k === 'dn') { const f = Math.max(50, Math.min(86, half(cToF(p.t)) + (b.dataset.k === 'up' ? .5 : -.5))); p.t = Math.round(fToC(f) * 10) / 10; }
+  renderSched();
+});
+$('sched').addEventListener('change', e => {
+  if (e.target.dataset.k !== 'time' || !draft) return;
+  const [h, m] = e.target.value.split(':').map(Number); const p = draft[day][+e.target.dataset.i];
+  if (!isNaN(h)) { p.h = h; p.m = m - (m % 15); } renderSched();
+});
+$('saveSched').onclick = () => { send({ program: draft }); prog = JSON.parse(JSON.stringify(draft)); renderSched(); $('saveSched').textContent = 'Saved ✓'; setTimeout(() => $('saveSched').textContent = 'Save schedule', 1500); };
+$('cfg').addEventListener('click', e => { const b = e.target.closest('button'); if (b && cfg) changeCfg(b.dataset.c, +(b.dataset.dir || 0)); });
+
+function openSheet() { $('fHost').value = store.get('host', DEF_HOST); $('fUser').value = store.get('user', 'telefon'); $('fPass').value = store.get('pass', ''); $('sheet').classList.add('show'); }
+$('gearBtn').onclick = openSheet;
+$('closeSheet').onclick = () => $('sheet').classList.remove('show');
+$('connForm').addEventListener('submit', e => {
+  e.preventDefault();
+  if (!$('fUser').value || !$('fPass').value) { $('fErr').textContent = 'Enter username and password.'; return; }
+  store.set('host', $('fHost').value.trim()); store.set('user', $('fUser').value.trim()); store.set('pass', $('fPass').value);
+  $('fErr').textContent = ''; $('sheet').classList.remove('show'); connect();
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden && client && !client.connected) client.reconnect(); });
+
+if (window.mqtt) connect(); else setConn('Library failed to load', 'off');
+}
+</script>
+</body>
+</html>
