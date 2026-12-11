@@ -142,6 +142,41 @@ input[type=time]{background:#27221e;border:1px solid var(--line);border-radius:1
   </div>
 </div>
 
+
+<style>
+.rtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#191512;padding:4px;border-radius:12px;margin-top:4px}
+.rtabs button{border:0;background:transparent;color:var(--mute);padding:9px 0;border-radius:9px;font-size:14px;min-height:40px}
+.rtabs button.sel{background:#2e2924;color:var(--ink)}
+.rnav{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.rnav button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#27221e;font-size:20px}
+.rnav .when{font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.kpi{background:#191512;border-radius:12px;padding:10px 12px}
+.kpi .k{font-size:12px;color:var(--mute)} .kpi .v{font-size:20px;font-weight:600}
+.chart{margin-top:14px} .chart h4{margin:0 0 4px;font-size:14px;font-weight:600}
+.chart svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:4px}
+.legend i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.rbtns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.rbtns button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#27221e;padding:10px}
+.ok{color:var(--ok)}
+</style>
+<div class="wrap">
+  <div class="card" id="report">
+    <div class="hd"><h2>History</h2><span class="note" id="rStatus" style="margin:0"></span></div>
+    <div class="rtabs" id="rTabs"><button data-r="day" class="sel">Day</button><button data-r="week">Week</button><button data-r="month">Month</button><button data-r="year">Year</button></div>
+    <div class="rnav"><button id="rPrev" aria-label="Previous period">‹</button><span class="when num" id="rWhen">--</span><button id="rNext" aria-label="Next period">›</button></div>
+    <div class="kpis num" id="rKpis"></div>
+    <div class="chart"><h4>Temperature (°F)</h4><div id="cTemp"></div>
+      <div class="legend"><span><i style="background:var(--heat)"></i>Room</span><span><i style="background:var(--cool)"></i>Outside</span><span><i style="background:#8a8178"></i>Target</span></div></div>
+    <div class="chart"><h4 id="cHeatT">Heating on</h4><div id="cHeat"></div></div>
+    <div class="chart"><h4>Humidity (%)</h4><div id="cHum"></div>
+      <div class="legend"><span><i style="background:var(--ok)"></i>Room</span><span><i style="background:var(--cool)"></i>Outside</span><span><i style="background:#ff6b6b"></i>Alert limits</span></div></div>
+    <div class="chart" id="cScatW"><h4>Daily heating vs outside temperature</h4><div id="cScat"></div></div>
+    <div class="rbtns"><button id="rCsv">Download CSV</button><button id="rLoc">Set location</button></div>
+    <p class="note">Outside weather: <a href="https://open-meteo.com/" style="color:var(--mute)">Weather data by Open-Meteo.com</a> (CC BY 4.0). Device keeps up to 2 years of hourly history.</p>
+  </div>
+</div>
 <div class="wrap">
   <div class="card">
     <div class="hd"><h2>Settings</h2></div>
@@ -197,7 +232,7 @@ function connect() {
   if (client) { try { client.end(true); } catch (e) {} }
   setConn('Connecting…');
   client = mqtt.connect('wss://' + host + ':8084/mqtt', { username: user, password: pass, clientId: 'phone-' + Math.random().toString(16).slice(2, 10), reconnectPeriod: 4000, connectTimeout: 8000, clean: true });
-  client.on('connect', () => { setConn(online ? 'Online' : 'Broker OK', online ? 'on' : ''); client.subscribe(BASE + '/+', { qos: 1 }); });
+  client.on('connect', () => { setConn(online ? 'Online' : 'Broker OK', online ? 'on' : ''); client.subscribe(BASE + '/+', { qos: 1 }); setTimeout(loadReport, 1500); });
   client.on('reconnect', () => setConn('Reconnecting…'));
   client.on('offline', () => setConn('Offline', 'off'));
   client.on('error', e => { setConn('Login failed', 'off'); $('fErr').textContent = (e && e.message) || 'Connection error'; });
@@ -205,6 +240,7 @@ function connect() {
     const key = topic.slice(BASE.length + 1), text = msg.toString();
     if (key === 'online') { online = text === '1'; setConn(online ? 'Online' : 'Thermostat offline', online ? 'on' : 'off'); return; }
     let d; try { d = JSON.parse(text); } catch (e) { return; }
+    if (key === 'log') { onLog(d); return; }
     if (key === 'durum') { st = d; renderState(); }
     if (key === 'program') { prog = d; if (!draft) draft = JSON.parse(JSON.stringify(d)); renderSched(); }
     if (key === 'ayar') { cfg = d; renderCfg(); }
@@ -220,7 +256,7 @@ function renderState() {
   $('hum').textContent = typeof st.h === 'number' ? st.h + '%' : '--';
   $('batWrap').hidden = typeof st.bat !== 'number';
   if (typeof st.bat === 'number') $('bat').textContent = st.bat + '%' + (st.chg ? ' ⚡' : '');
-  $('clockWrap').hidden = !st.clock; if (st.clock) $('clock').textContent = st.clock;
+  $('clockWrap').hidden = !st.clock; if (st.clock) $('clock').textContent = st.clock + (st.src === 'base' ? ' · base sensor' : st.src === 'none' ? ' · no sensor!' : '');
   const off = st.mode === 'off';
   const s = $('state');
   s.textContent = off ? 'Heat off' : st.heat ? 'Heating' : 'Idle';
@@ -265,13 +301,15 @@ const CFG = [
   { k: 'humHi', name: 'Humidity above', type: 'pct', min: 40, max: 90 },
   { k: 'humLo', name: 'Humidity below', type: 'pct', min: 15, max: 60 },
   { k: 'offsetF', name: 'Temperature offset', type: 'off' },
-  { k: 'awayT', name: 'Away temperature', type: 'temp' }
+  { k: 'awayT', name: 'Away temperature', type: 'temp' },
+  { k: 'bright', name: 'Screen brightness', type: 'lvl' }
 ];
 function cfgVal(c) {
   const v = cfg[c.k];
   if (c.type === 'pct') return v ? v + '%' : 'Off';
   if (c.type === 'off') return (v > 0 ? '+' : '') + v.toFixed(1) + '°F';
   if (c.type === 'temp') return fmtH(cToF(v)) + '°F';
+  if (c.type === 'lvl') return (v || 3) + ' / 5';
   return '';
 }
 function renderCfg() {
@@ -286,6 +324,7 @@ function changeCfg(k, dir) {
   if (c.type === 'sw') n = v ? 0 : 1;
   if (c.type === 'pct') { n = v ? v + dir * 5 : (dir > 0 ? c.min : 0); if (n < c.min) n = 0; if (n > c.max) n = c.max; }
   if (c.type === 'off') n = Math.max(-5, Math.min(5, v + dir * 0.5));
+  if (c.type === 'lvl') n = Math.max(1, Math.min(5, (v || 3) + dir));
   if (c.type === 'temp') n = Math.round(fToC(Math.max(50, Math.min(86, half(cToF(v)) + dir * 0.5))) * 10) / 10;
   cfg[k] = n; renderCfg(); send({ cfg: { [k]: n } });
 }
@@ -321,6 +360,142 @@ $('connForm').addEventListener('submit', e => {
   $('fErr').textContent = ''; $('sheet').classList.remove('show'); connect();
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && client && !client.connected) client.reconnect(); });
+
+
+// ================= HISTORY / REPORTS =================
+const R = { range: 'day', off: 0, rows: new Map(), out: new Map(), pend: null, busy: false };
+const DAY = 86400, HR = 3600;
+function loc() { return { lat: +store.get('lat', '37.3861'), lon: +store.get('lon', '-122.0839') }; }
+function periodBounds() {
+  const d = new Date(); d.setHours(0, 0, 0, 0);
+  let a, b, label;
+  if (R.range === 'day') { a = new Date(d); a.setDate(a.getDate() + R.off); b = new Date(a); b.setDate(b.getDate() + 1); label = a.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }); }
+  if (R.range === 'week') { b = new Date(d); b.setDate(b.getDate() + 1 + R.off * 7); a = new Date(b); a.setDate(a.getDate() - 7); const e = new Date(b - 1); label = a.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' – ' + e.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); }
+  if (R.range === 'month') { a = new Date(d.getFullYear(), d.getMonth() + R.off, 1); b = new Date(a.getFullYear(), a.getMonth() + 1, 1); label = a.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }); }
+  if (R.range === 'year') { a = new Date(d.getFullYear() + R.off, 0, 1); b = new Date(a.getFullYear() + 1, 0, 1); label = String(a.getFullYear()); }
+  return { from: Math.floor(a / 1000), to: Math.floor(b / 1000) - 1, label };
+}
+function rStatus(t) { $('rStatus').textContent = t || ''; }
+function loadReport() {
+  const p = periodBounds(); $('rWhen').textContent = p.label;
+  drawReport();
+  if (!client || !client.connected) { rStatus('Not connected'); return; }
+  const id = Math.random().toString(36).slice(2, 9);
+  R.pend = { id, from: p.from, to: Math.min(p.to, Math.floor(Date.now() / 1000)), got: 0 };
+  rStatus('Loading…');
+  send({ log: { from: R.pend.from, to: R.pend.to, id } });
+  fetchOutside(p.from, Math.min(p.to, Math.floor(Date.now() / 1000)));
+  clearTimeout(R.tmo); R.tmo = setTimeout(() => { if (R.pend && R.pend.id === id) { rStatus('Device did not answer'); R.pend = null; } }, 20000);
+}
+function onLog(d) {
+  if (!R.pend || d.id !== R.pend.id) return;
+  for (const r of d.rows) R.rows.set(r[0], { t: r[1] / 10, tMin: r[2] / 10, tMax: r[3] / 10, h: r[4], hMin: r[5], hMax: r[6], heat: r[7], tgt: r[8] / 10, mode: r[9] });
+  R.pend.got += d.rows.length;
+  if (d.last) { rStatus(R.pend.got ? '' : 'No records yet'); R.pend = null; }
+  drawReport();
+}
+const ymd = s => { const d = new Date(s * 1000); return d.toISOString().slice(0, 10); };
+async function fetchOutside(from, to) {
+  const { lat, lon } = loc(), now = Math.floor(Date.now() / 1000);
+  const q = 'latitude=' + lat + '&longitude=' + lon + '&hourly=temperature_2m,relative_humidity_2m&timeformat=unixtime&timezone=GMT';
+  const urls = [];
+  const archEnd = Math.min(to, now - 6 * DAY);
+  if (from < archEnd) urls.push('https://archive-api.open-meteo.com/v1/archive?' + q + '&start_date=' + ymd(from) + '&end_date=' + ymd(archEnd));
+  if (to > now - 8 * DAY) { const pd = Math.min(92, Math.ceil((now - Math.max(from, now - 92 * DAY)) / DAY) + 1); urls.push('https://api.open-meteo.com/v1/forecast?' + q + '&past_days=' + pd + '&forecast_days=1'); }
+  for (const u of urls) {
+    try {
+      const j = await (await fetch(u)).json();
+      const H = j.hourly; if (!H) continue;
+      H.time.forEach((t, i) => { if (H.temperature_2m[i] !== null) R.out.set(t - t % HR, { t: H.temperature_2m[i], h: H.relative_humidity_2m[i] }); });
+    } catch (e) { rStatus('Outside weather unavailable'); }
+  }
+  drawReport();
+}
+function rangeHours(p) { const a = []; for (let t = p.from - (p.from % HR); t <= p.to; t += HR) a.push(t); return a; }
+function bucketKey(t) { const d = new Date(t * 1000); return R.range === 'day' || R.range === 'week' ? t : new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 1000; }
+function series(p) {                        // day/week: hourly points; month/year: daily points
+  const map = new Map();
+  for (const t of rangeHours(p)) {
+    const k = bucketKey(t); if (!map.has(k)) map.set(k, { k, n: 0, t: 0, tg: 0, h: 0, on: 0, heat: 0, ot: 0, oh: 0, on2: 0, hrs: 0 });
+    const b = map.get(k), r = R.rows.get(t), o = R.out.get(t); b.hrs++;
+    if (r) { b.n++; b.t += r.t; b.tg += r.tgt; b.h += r.h; b.heat += r.heat; }
+    if (o) { b.on2++; b.ot += o.t; b.oh += o.h; }
+  }
+  return [...map.values()].map(b => ({ k: b.k, t: b.n ? b.t / b.n : null, tg: b.n ? b.tg / b.n : null, h: b.n ? b.h / b.n : null, heat: b.n ? b.heat : null, ot: b.on2 ? b.ot / b.on2 : null, oh: b.on2 ? b.oh / b.on2 : null }));
+}
+function svgChart(pts, lines, opt) {      // lines: [{key,color,dash}], opt: {min,max,bars,hlines}
+  const W = 340, H = 150, L = 30, B = 18, T = 6, n = pts.length; if (!n) return '';
+  let vals = []; lines.forEach(l => pts.forEach(p => { if (p[l.key] !== null && p[l.key] !== undefined) vals.push(p[l.key]); }));
+  (opt.hlines || []).forEach(v => vals.push(v));
+  if (opt.bars) pts.forEach(p => { if (p[opt.bars] !== null && p[opt.bars] !== undefined) vals.push(p[opt.bars]); });
+  if (!vals.length) return '<div class="note">No data for this period yet.</div>';
+  let mn = opt.min !== undefined ? opt.min : Math.floor(Math.min(...vals) - 2), mx = opt.max !== undefined ? opt.max : Math.ceil(Math.max(...vals) + 2);
+  if (mx <= mn) mx = mn + 1;
+  const x = i => L + (W - L - 4) * (n === 1 ? .5 : i / (n - 1)), y = v => T + (H - T - B) * (1 - (v - mn) / (mx - mn));
+  let g = '';
+  for (let k = 0; k <= 4; k++) { const v = mn + (mx - mn) * k / 4, yy = y(v); g += '<line x1="' + L + '" x2="' + W + '" y1="' + yy + '" y2="' + yy + '" stroke="#2e2924"/><text x="' + (L - 4) + '" y="' + (yy + 3) + '" fill="#a39a90" font-size="9" text-anchor="end">' + Math.round(v) + '</text>'; }
+  (opt.hlines || []).forEach(v => { g += '<line x1="' + L + '" x2="' + W + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#ff6b6b" stroke-dasharray="3 3" opacity=".7"/>'; });
+  if (opt.bars) { const bw = Math.max(1, (W - L - 4) / n * .7); pts.forEach((p, i) => { const v = p[opt.bars]; if (v) g += '<rect x="' + (x(i) - bw / 2) + '" y="' + y(v) + '" width="' + bw + '" height="' + (y(mn) - y(v)) + '" rx="1.5" fill="#ff8a3d"/>'; }); }
+  lines.forEach(l => { let d = '', pen = false; pts.forEach((p, i) => { const v = p[l.key]; if (v === null || v === undefined) { pen = false; return; } d += (pen ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); pen = true; });
+    if (d) g += '<path d="' + d + '" fill="none" stroke="' + l.color + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"' + (l.dash ? ' stroke-dasharray="4 3"' : '') + '/>'; });
+  const step = Math.max(1, Math.ceil(n / 6));
+  pts.forEach((p, i) => { if (i % step) return; const d = new Date(p.k * 1000);
+    const lab = R.range === 'day' ? d.getHours() + ':00' : R.range === 'week' ? d.toLocaleDateString(undefined, { weekday: 'short' }) + (d.getHours() ? ' ' + d.getHours() + 'h' : '') : R.range === 'month' ? d.getDate() : d.toLocaleDateString(undefined, { month: 'short' });
+    g += '<text x="' + x(i) + '" y="' + (H - 4) + '" fill="#a39a90" font-size="9" text-anchor="middle">' + esc(lab) + '</text>'; });
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(opt.label || 'chart') + '">' + g + '</svg>';
+}
+function drawReport() {
+  const p = periodBounds(), pts = series(p);
+  const F = v => v === null ? null : cToF(v);
+  const tp = pts.map(q => ({ k: q.k, room: F(q.t), out: F(q.ot), tg: F(q.tg) }));
+  $('cTemp').innerHTML = svgChart(tp, [{ key: 'out', color: '#6db3ff' }, { key: 'tg', color: '#8a8178', dash: 1 }, { key: 'room', color: '#ff8a3d' }], { label: 'Temperature' });
+  const daily = R.range === 'month' || R.range === 'year';
+  $('cHeatT').textContent = daily ? 'Heating on (hours per day)' : 'Heating on (minutes per hour)';
+  const hp = pts.map(q => ({ k: q.k, v: q.heat === null ? null : (daily ? q.heat / 60 : q.heat) }));
+  $('cHeat').innerHTML = svgChart(hp, [], { min: 0, max: daily ? Math.max(1, Math.ceil(Math.max(0, ...hp.map(q => q.v || 0)))) : 60, bars: 'v', label: 'Heating runtime' });
+  const lim = []; if (cfg && cfg.humHi) lim.push(cfg.humHi); if (cfg && cfg.humLo) lim.push(cfg.humLo);
+  $('cHum').innerHTML = svgChart(pts.map(q => ({ k: q.k, h: q.h, oh: q.oh })), [{ key: 'oh', color: '#6db3ff' }, { key: 'h', color: '#58d68d' }], { min: 0, max: 100, hlines: lim, label: 'Humidity' });
+  // scatter: one dot per day (week/month/year)
+  const days = new Map();
+  for (const t of rangeHours(p)) { const r = R.rows.get(t), o = R.out.get(t); if (!r) continue; const d = new Date(t * 1000), k = d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate();
+    const b = days.get(k) || { heat: 0, ot: 0, on: 0, n: 0 }; b.heat += r.heat; b.n++; if (o) { b.ot += o.t; b.on++; } days.set(k, b); }
+  const sc = [...days.values()].filter(b => b.on && b.n >= 20).map(b => ({ x: cToF(b.ot / b.on), y: b.heat / 60 }));
+  $('cScatW').hidden = R.range === 'day';
+  if (sc.length) {
+    const W = 340, H = 150, L = 30, B = 18, xs = sc.map(q => q.x), x0 = Math.floor(Math.min(...xs) - 2), x1 = Math.ceil(Math.max(...xs) + 2), y1 = Math.max(1, Math.ceil(Math.max(...sc.map(q => q.y))));
+    const X = v => L + (W - L - 4) * (v - x0) / (x1 - x0), Y = v => 6 + (H - 6 - B) * (1 - v / y1);
+    let g = ''; for (let k = 0; k <= 4; k++) { const v = y1 * k / 4; g += '<line x1="' + L + '" x2="' + W + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="#2e2924"/><text x="' + (L - 4) + '" y="' + (Y(v) + 3) + '" fill="#a39a90" font-size="9" text-anchor="end">' + (+v.toFixed(1)) + 'h</text>'; }
+    for (let k = 0; k <= 4; k++) { const v = x0 + (x1 - x0) * k / 4; g += '<text x="' + X(v) + '" y="' + (H - 4) + '" fill="#a39a90" font-size="9" text-anchor="middle">' + Math.round(v) + '°F</text>'; }
+    sc.forEach(q => g += '<circle cx="' + X(q.x) + '" cy="' + Y(q.y) + '" r="4" fill="#ff8a3d" fill-opacity=".8"/>');
+    $('cScat').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Daily heating hours versus outside temperature">' + g + '</svg>';
+  } else $('cScat').innerHTML = '<div class="note">Needs full days of data with outside weather.</div>';
+  // KPIs
+  let n = 0, st = 0, sh = 0, heat = 0, on = 0, ot = 0, hiH = 0, loH = 0;
+  for (const t of rangeHours(p)) { const r = R.rows.get(t), o = R.out.get(t); if (r) { n++; st += r.t; sh += r.h; heat += r.heat; if (cfg && cfg.humHi && r.h > cfg.humHi) hiH++; if (cfg && cfg.humLo && r.h < cfg.humLo) loH++; } if (o) { on++; ot += o.t; } }
+  const k = (lab, v) => '<div class="kpi"><div class="k">' + lab + '</div><div class="v">' + v + '</div></div>';
+  $('rKpis').innerHTML = k('Heating on', n ? (heat / 60).toFixed(1) + ' h' : '--') + k('Avg room', n ? fmtH(cToF(st / n)) + '°F' : '--') +
+    k('Avg outside', on ? fmtH(cToF(ot / on)) + '°F' : '--') + k('Avg humidity', n ? Math.round(sh / n) + '%' : '--') +
+    ((hiH || loH) ? k('Humidity out of range', (hiH + loH) + ' h') : '') + k('Hours recorded', n + ' / ' + rangeHours(p).filter(t => t * 1000 <= Date.now()).length);
+}
+function downloadCsv() {
+  const p = periodBounds(), lines = ['time_local,room_avg_F,room_min_F,room_max_F,target_F,humidity_avg,humidity_min,humidity_max,heating_minutes,outside_F,outside_humidity,mode'];
+  const MODES = ['schedule', 'manual', 'off', 'away'], f = v => v === null || v === undefined ? '' : (+v).toFixed(1);
+  for (const t of rangeHours(p)) { const r = R.rows.get(t), o = R.out.get(t); if (!r && !o) continue;
+    const d = new Date(t * 1000), ts = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + ' ' + String(d.getHours()).padStart(2, '0') + ':00';
+    lines.push([ts, r ? f(cToF(r.t)) : '', r ? f(cToF(r.tMin)) : '', r ? f(cToF(r.tMax)) : '', r ? f(cToF(r.tgt)) : '', r ? r.h : '', r ? r.hMin : '', r ? r.hMax : '', r ? r.heat : '', o ? f(cToF(o.t)) : '', o ? o.h : '', r ? MODES[r.mode] || '' : ''].join(',')); }
+  const blob = new Blob([lines.join('\n')], { type: 'text/csv' }), a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'thermostat_' + R.range + '_' + ymd(p.from) + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+}
+$('rTabs').onclick = e => { const r = e.target.dataset.r; if (!r) return; R.range = r; R.off = 0; for (const b of $('rTabs').children) b.classList.toggle('sel', b.dataset.r === r); loadReport(); };
+$('rPrev').onclick = () => { R.off--; loadReport(); };
+$('rNext').onclick = () => { if (R.off < 0) { R.off++; loadReport(); } };
+$('rCsv').onclick = downloadCsv;
+$('rLoc').onclick = () => {
+  if (!navigator.geolocation) { rStatus('Location not available'); return; }
+  rStatus('Getting location…');
+  navigator.geolocation.getCurrentPosition(pos => { store.set('lat', pos.coords.latitude.toFixed(3)); store.set('lon', pos.coords.longitude.toFixed(3)); R.out.clear(); rStatus('Location saved'); loadReport(); },
+    () => rStatus('Location denied – using Mountain View'));
+};
 
 if (window.mqtt) connect(); else setConn('Library failed to load', 'off');
 }
