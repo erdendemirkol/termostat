@@ -346,7 +346,7 @@ function cfgVal(c) {
   if (c.type === 'off') return (v > 0 ? '+' : '') + v.toFixed(1) + '°F';
   if (c.type === 'temp') return fmtH(cToF(v)) + '°F';
   if (c.type === 'lvl') return (v || 3) + ' / 5';
-  if (c.type === 'bv') return batV() ? batV().toFixed(2) + ' V' : '--';
+  if (c.type === 'bv') return batV() ? batV().toFixed(2) + ' V' + (st && (st.usb || st.chg) ? ' (charging)' : '') : '--';
   return '';
 }
 function batV() { return st && typeof st.bmv === 'number' && st.bmv > 2500 ? st.bmv / 1000 : 0; }
@@ -355,7 +355,7 @@ function renderCfg() {
   $('cfg').innerHTML = CFG.map(c => '<div class="row"><div class="pname" style="font-weight:500">' + c.name + '</div><div class="pctl">' +
     (c.type === 'sw' ? '<button class="sw' + (cfg[c.k] ? ' on' : '') + '" data-c="' + c.k + '" aria-label="' + c.name + '"></button>'
       : '<div class="mini"><button data-c="' + c.k + '" data-dir="-1" aria-label="Decrease">−</button><span class="num" style="width:72px">' + esc(cfgVal(c)) + '</span><button data-c="' + c.k + '" data-dir="1" aria-label="Increase">+</button></div>') +
-    '</div></div>').join('') + '<div class="note" style="margin-top:10px">Battery voltage: measure BAT–GND with a multimeter, then press − / + until this matches. Saved on the device.</div>';
+    '</div></div>').join('') + '<div class="note" style="margin-top:10px">Battery voltage: unplug the charger, wait 1 min, measure BAT–GND with a multimeter, then press − / + until this matches. Saved on the device.</div>';
 }
 function changeCfg(k, dir) {
   const c = CFG.find(x => x.k === k), v = cfg[k]; let n;
@@ -363,7 +363,7 @@ function changeCfg(k, dir) {
   if (c.type === 'pct') { n = v ? v + dir * 5 : (dir > 0 ? c.min : 0); if (n < c.min) n = 0; if (n > c.max) n = c.max; }
   if (c.type === 'off') n = Math.max(-5, Math.min(5, v + dir * 0.5));
   if (c.type === 'lvl') n = Math.max(1, Math.min(5, (v || 3) + dir));
-  if (c.type === 'bv') { if (!batV()) return; n = Math.round((batV() + dir * 0.01) * 100) / 100; st.bmv = Math.round(n * 1000); renderCfg(); send({ cfg: { batV: n } }); return; }
+  if (c.type === 'bv') { if (!batV()) return; if (st && (st.usb || st.chg)) { alert('Unplug the charger first: calibrate on battery only.'); return; } n = Math.round((batV() + dir * 0.01) * 100) / 100; st.bmv = Math.round(n * 1000); renderCfg(); send({ cfg: { batV: n } }); return; }
   if (c.type === 'temp') n = Math.round(fToC(Math.max(50, Math.min(86, half(cToF(v)) + dir * 0.5))) * 10) / 10;
   cfg[k] = n; renderCfg(); send({ cfg: { [k]: n } });
 }
