@@ -187,6 +187,8 @@ input[type=time]{background:#27221e;border:1px solid var(--line);border-radius:1
   <div class="card lock">
     <div class="hd"><h2>Settings</h2></div>
     <div id="cfg"><div class="note">Settings appear once the thermostat is online.</div></div>
+    <div class="rbtns" style="margin-top:12px"><button id="bLog">Battery log (CSV)</button><button id="bClr">Clear battery log</button></div>
+    <div class="note" id="bStat"></div>
   </div>
   <p class="note" style="text-align:center;margin-top:18px">Works at home and away · via your EMQX broker</p>
 </div>
@@ -248,6 +250,7 @@ function connect() {
     if (key === 'online') { online = text === '1'; onlineKnown = true; setConn(online ? 'Online' : 'Thermostat offline', online ? 'on' : 'off'); applyOnline(); return; }
     let d; try { d = JSON.parse(text); } catch (e) { return; }
     if (key === 'log') { onLog(d); return; }
+    if (key === 'blog') { onBlog(d); return; }
     if (key === 'durum') { st = d; renderState(); if (cfg) renderCfg(); if (!isLive()) applyOnline(); }
     if (key === 'program') { prog = d; if (!draft) draft = JSON.parse(JSON.stringify(d)); renderSched(); }
     if (key === 'ayar') { cfg = d; renderCfg(); }
@@ -285,7 +288,7 @@ function renderState() {
   $('roomC').textContent = has ? fmtH(st.t) + ' °C' : '-- °C';
   $('hum').textContent = typeof st.h === 'number' ? st.h + '%' : '--';
   $('batWrap').hidden = typeof st.bat !== 'number';
-  if (typeof st.bat === 'number') $('bat').textContent = st.bat + '%' + (st.chg ? ' ⚡' : st.full ? ' · full' : '');
+  if (typeof st.bat === 'number') $('bat').textContent = st.bat + '%' + (st.cfault ? ' · charge fault' : st.chg ? ' ⚡' : st.full ? ' · full' : '');
   $('clockWrap').hidden = !st.clock; if (st.clock) $('clock').textContent = st.clock + (st.src === 'base' ? ' · base sensor' : st.src === 'none' ? ' · no sensor!' : '');
   const off = st.mode === 'off', live = isLive();
   const s = $('state');
@@ -526,6 +529,22 @@ $('rTabs').onclick = e => { const r = e.target.dataset.r; if (!r) return; R.rang
 $('rPrev').onclick = () => { R.off--; loadReport(); };
 $('rNext').onclick = () => { if (R.off < 0) { R.off++; loadReport(); } };
 $('rCsv').onclick = downloadCsv;
+// ---- pil kaydi (cihazdaki /blog.csv) ----
+const B = { id: '', parts: [], t: 0 };
+function onBlog(d) {
+  if (!B.id || d.id !== B.id) return;
+  B.parts[d.seq] = d.csv || '';
+  $('bStat').textContent = 'Receiving… ' + B.parts.filter(x => x !== undefined).length + ' parts';
+  if (d.last) {
+    const txt = B.parts.join(''), blob = new Blob([txt], { type: 'text/csv' }), a = document.createElement('a');
+    const now = new Date(), stamp = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0') + '_' + String(now.getHours()).padStart(2, '0') + String(now.getMinutes()).padStart(2, '0');
+    a.href = URL.createObjectURL(blob); a.download = 'battery_log_' + stamp + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+    $('bStat').textContent = 'Saved ' + Math.max(0, txt.split('\n').length - 2) + ' rows.'; B.id = '';
+  }
+}
+$('bLog').onclick = () => { B.id = String(Date.now() % 1e9); B.parts = []; $('bStat').textContent = 'Requesting…'; send({ blog: { id: B.id } }); };
+$('bClr').onclick = () => { if (confirm('Delete the battery log on the thermostat?')) { send({ blog: { clear: true } }); $('bStat').textContent = 'Battery log cleared.'; } };
+
 $('rLoc').onclick = () => {
   if (!navigator.geolocation) { rStatus('Location not available'); return; }
   rStatus('Getting location…');
