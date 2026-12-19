@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Thermostat</title>
+<title>Termostat</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Thermostat">
+<meta name="apple-mobile-web-app-title" content="Termostat">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#14110f">
 <link rel="apple-touch-icon" href="icon.png">
@@ -40,10 +40,10 @@ button{cursor:pointer}
 </style>
 <div class="wrap">
   <div class="top">
-    <h1>Thermostat</h1>
+    <h1>Termostat</h1>
     <div style="display:flex;gap:8px;align-items:center">
-      <span class="pill"><span class="dot" id="dot"></span><span id="conn">Not connected</span></span>
-      <button class="gear" id="gearBtn" aria-label="Connection settings">
+      <span class="pill"><span class="dot" id="dot"></span><span id="conn">Bağlı değil</span></span>
+      <button class="gear" id="gearBtn" aria-label="Bağlantı">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
       </button>
     </div>
@@ -77,14 +77,14 @@ body.stale .offnote{display:block}
       <circle id="knob" cx="100" cy="12" r="7" fill="var(--ink)" style="transition:transform .6s ease" transform-origin="100 100"/>
     </svg>
     <div class="c">
-      <div class="lbl">Room</div>
+      <div class="lbl">Oda</div>
       <div class="big num" id="room">--<sup>°F</sup></div>
       <div class="subc num" id="roomC">-- °C</div>
-      <div class="state" id="state">Waiting…</div>
+      <div class="state" id="state">Bekleniyor…</div>
     </div>
   </div>
-  <div class="facts num"><span>Humidity <b id="hum">--</b></span><span id="batWrap" hidden>Battery <b id="bat">--</b></span><span id="clockWrap" hidden><span id="clockLbl">Device</span> <b id="clock">--</b></span></div>
-  <div class="offnote" id="offnote">Connecting…</div>
+  <div class="facts num"><span>Nem <b id="hum">--</b></span><span id="batWrap" hidden>Pil <b id="bat">--</b></span><span id="clockWrap" hidden><span id="clockLbl">Cihaz</span> <b id="clock">--</b></span></div>
+  <div class="offnote" id="offnote">Bağlanıyor…</div>
 </div>
 
 <style>
@@ -103,14 +103,14 @@ body.stale .offnote{display:block}
 <div class="wrap">
   <div class="card lock">
     <div class="tgt">
-      <button class="step" id="minus" aria-label="Lower target">−</button>
-      <div class="tgtv"><div class="lbl" id="tgtLbl">Target</div><div class="v num" id="tgt">--</div></div>
-      <button class="step" id="plus" aria-label="Raise target">+</button>
+      <button class="step" id="minus" aria-label="Hedefi düşür">−</button>
+      <div class="tgtv"><div class="lbl" id="tgtLbl">Hedef</div><div class="v num" id="tgt">--</div></div>
+      <button class="step" id="plus" aria-label="Hedefi artır">+</button>
     </div>
     <div class="next num" id="next"></div>
-    <button class="hold" id="resume">Hold active · Resume schedule</button>
+    <button class="hold" id="resume">Geçici ayar açık · Programa dön</button>
     <div class="seg" id="modes">
-      <button data-m="schedule">Schedule</button><button data-m="manual">Manual</button><button data-m="away">Away</button><button data-m="off">Off</button>
+      <button data-m="schedule">Program</button><button data-m="manual">Manuel</button><button data-m="away">Dışarıda</button><button data-m="off">Kapalı</button>
     </div>
   </div>
 </div>
@@ -142,9 +142,9 @@ input[type=time]{background:#27221e;border:1px solid var(--line);border-radius:1
 </style>
 <div class="wrap">
   <div class="card lock">
-    <div class="hd"><h2>Schedule</h2><div class="tabs" id="dayTabs"><button data-d="weekday" class="sel">Weekdays</button><button data-d="weekend">Weekend</button></div></div>
-    <div id="sched"><div class="note">Schedule appears once the thermostat is online.</div></div>
-    <button class="save" id="saveSched" disabled>Save schedule</button>
+    <div class="hd"><h2>Program</h2><div class="tabs" id="dayTabs"><button data-d="weekday" class="sel">Hafta içi</button><button data-d="weekend">Hafta sonu</button></div></div>
+    <div id="sched"><div class="note">Program, termostat çevrimiçi olunca görünür.</div></div>
+    <button class="save" id="saveSched" disabled>Programı kaydet</button>
   </div>
 </div>
 
@@ -169,25 +169,25 @@ input[type=time]{background:#27221e;border:1px solid var(--line);border-radius:1
 </style>
 <div class="wrap">
   <div class="card" id="report">
-    <div class="hd"><h2>History</h2><span class="note" id="rStatus" style="margin:0"></span></div>
-    <div class="rtabs" id="rTabs"><button data-r="day" class="sel">Day</button><button data-r="week">Week</button><button data-r="month">Month</button><button data-r="year">Year</button></div>
-    <div class="rnav"><button id="rPrev" aria-label="Previous period">‹</button><span class="when num" id="rWhen">--</span><button id="rNext" aria-label="Next period">›</button></div>
+    <div class="hd"><h2>Geçmiş</h2><span class="note" id="rStatus" style="margin:0"></span></div>
+    <div class="rtabs" id="rTabs"><button data-r="day" class="sel">Gün</button><button data-r="week">Hafta</button><button data-r="month">Ay</button><button data-r="year">Yıl</button></div>
+    <div class="rnav"><button id="rPrev" aria-label="Önceki">‹</button><span class="when num" id="rWhen">--</span><button id="rNext" aria-label="Sonraki">›</button></div>
     <div class="kpis num" id="rKpis"></div>
-    <div class="chart"><h4>Temperature (°F)</h4><div id="cTemp"></div>
-      <div class="legend"><span><i style="background:var(--heat)"></i>Room</span><span><i style="background:var(--cool)"></i>Outside</span><span><i style="background:#8a8178"></i>Target</span></div></div>
-    <div class="chart"><h4 id="cHeatT">Heating on</h4><div id="cHeat"></div></div>
-    <div class="chart"><h4>Humidity (%)</h4><div id="cHum"></div>
-      <div class="legend"><span><i style="background:var(--ok)"></i>Room</span><span><i style="background:var(--cool)"></i>Outside</span><span><i style="background:#ff6b6b"></i>Alert limits</span></div></div>
-    <div class="chart" id="cScatW"><h4>Daily heating vs outside temperature</h4><div id="cScat"></div></div>
-    <div class="rbtns"><button id="rCsv">Download CSV</button><button id="rLoc">Set location</button></div>
-    <p class="note">Outside weather: <a href="https://open-meteo.com/" style="color:var(--mute)">Weather data by Open-Meteo.com</a> (CC BY 4.0). Device keeps up to 2 years of hourly history.</p>
+    <div class="chart"><h4>Sıcaklık (°F)</h4><div id="cTemp"></div>
+      <div class="legend"><span><i style="background:var(--heat)"></i>Oda</span><span><i style="background:var(--cool)"></i>Dışarı</span><span><i style="background:#8a8178"></i>Hedef</span></div></div>
+    <div class="chart"><h4 id="cHeatT">Isıtma süresi</h4><div id="cHeat"></div></div>
+    <div class="chart"><h4>Nem (%)</h4><div id="cHum"></div>
+      <div class="legend"><span><i style="background:var(--ok)"></i>Oda</span><span><i style="background:var(--cool)"></i>Dışarı</span><span><i style="background:#ff6b6b"></i>Uyarı sınırları</span></div></div>
+    <div class="chart" id="cScatW"><h4>Günlük ısıtma - dış sıcaklık</h4><div id="cScat"></div></div>
+    <div class="rbtns"><button id="rCsv">CSV indir</button><button id="rLoc">Konumu ayarla</button></div>
+    <p class="note">Dış hava: <a href="https://open-meteo.com/" style="color:var(--mute)">Weather data by Open-Meteo.com</a> (CC BY 4.0). Cihaz saatlik geçmişi 2 yıla kadar saklar.</p>
   </div>
 </div>
 <div class="wrap">
   <div class="card lock">
-    <div class="hd"><h2>Settings</h2></div>
-    <div id="cfg"><div class="note">Settings appear once the thermostat is online.</div></div>
-    <div class="rbtns" style="margin-top:12px"><button id="bLog">Battery log (CSV)</button><button id="bClr">Clear battery log</button></div>
+    <div class="hd"><h2>Ayarlar</h2></div>
+    <div id="cfg"><div class="note">Ayarlar, termostat çevrimiçi olunca görünür.</div></div>
+    <div class="rbtns" style="margin-top:12px"><button id="bLog">Pil kaydını indir (CSV)</button><button id="bClr">Pil kaydını sil</button></div>
     <div class="note" id="bStat"></div>
   </div>
 <style>
@@ -205,24 +205,36 @@ input[type=time]{background:#27221e;border:1px solid var(--line);border-radius:1
 .alog .t{color:var(--mute);font-size:12px}
 .chk{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px}
 .chk input{width:20px;height:20px}
+.mlist button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:52px;margin-top:8px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:#27221e;font-size:16px}
+.mlist button b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#3a332d;font-size:14px;flex:none}
+.mlist button.on{border-color:var(--heat)}
+.uacts{display:flex;flex-wrap:wrap;gap:6px;width:100%;margin-top:6px}
+.uacts button{flex:1 1 45%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#1f1b18;font-size:14px}
+.uacts button.danger{color:var(--bad)}
+.pstep{display:flex;gap:12px;align-items:flex-start;margin-top:12px;font-size:15px}
+.pstep b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--heat);color:#1b120b;flex:none}
+.link{background:none;border:0;color:var(--mute);text-decoration:underline;padding:12px 0;font-size:14px}
 </style>
   <div class="card lock" id="acct">
-    <div class="hd"><h2>Account</h2><span class="note" id="meLbl" style="margin:0"></span></div>
-    <div class="rbtns" style="margin-top:6px"><button id="myPin">Change my PIN</button><button id="signOut">Sign out</button></div>
-    <div id="adminBox" hidden>
-      <div class="hd" style="margin-top:18px"><h2>Users</h2><span class="note" id="uStat" style="margin:0"></span></div>
+    <div class="hd"><h2>Hesap</h2></div>
+    <div class="note" id="meLbl" style="margin:0 0 8px"></div>
+    <div class="mlist" id="acctMenu"></div>
+    <div id="uPanel" hidden>
+      <div class="hd" style="margin-top:14px"><h2>Kullanıcılar</h2><span class="note" id="uStat" style="margin:0"></span></div>
       <div id="uList"></div>
-      <form id="addForm" autocomplete="off">
-        <label class="field"><span>New user name</span><input id="nuName" maxlength="16" autocapitalize="words"></label>
-        <label class="field"><span>PIN (4–32 characters)</span><input id="nuPin" type="password" maxlength="32" autocomplete="new-password"></label>
-        <label class="chk"><input type="checkbox" id="nuAdmin"> Admin (can manage users)</label>
-        <button class="save" type="submit">Add user</button>
+      <form id="addForm" autocomplete="off" hidden>
+        <label class="field"><span>Yeni kullanıcının adı</span><input id="nuName" maxlength="16" autocapitalize="words"></label>
+        <label class="field"><span>PIN (en az 4 karakter)</span><input id="nuPin" type="password" maxlength="32" autocomplete="new-password"></label>
+        <label class="chk"><input type="checkbox" id="nuAdmin"> Yönetici olsun (kullanıcıları yönetebilir)</label>
+        <button class="save" type="submit">Ekle</button>
       </form>
-      <div class="hd" style="margin-top:18px"><h2>Activity log</h2><button class="hold" id="aRefresh" style="display:inline-block;margin:0">Refresh</button></div>
-      <div class="alog" id="aLog"><div class="note">Sign-ins and user changes appear here.</div></div>
+    </div>
+    <div id="aPanel" hidden>
+      <div class="hd" style="margin-top:14px"><h2>Hareket kaydı</h2><button class="hold" id="aRefresh" style="display:inline-block;margin:0">Yenile</button></div>
+      <div class="alog" id="aLog"></div>
     </div>
   </div>
-  <p class="note" style="text-align:center;margin-top:18px">Works at home and away · via your EMQX broker</p>
+  <p class="note" style="text-align:center;margin-top:18px">Evde ve dışarıda çalışır · EMQX sunucusu üzerinden</p>
 </div>
 
 <style>
@@ -237,26 +249,33 @@ input[type=time]{background:#27221e;border:1px solid var(--line);border-radius:1
 </style>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
   <form class="box" id="connForm">
-    <h3 id="shT">Connect to your thermostat</h3>
-    <div class="note">Stored only on this phone.</div>
-    <label class="field"><span>Broker address</span><input id="fHost" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-    <label class="field"><span>Username</span><input id="fUser" autocomplete="username" autocapitalize="off"></label>
-    <label class="field"><span>Password</span><input id="fPass" type="password" autocomplete="current-password"></label>
+    <h3 id="shT">Telefonu termostata eşleştir</h3>
+    <div class="note">Sadece bir kez yapılır.</div>
+    <div class="pstep"><b>1</b><span>Telefon <b style="all:unset;font-weight:600">ev WiFi'ına</b> bağlı olsun.</span></div>
+    <div class="pstep"><b>2</b><span>Termostatta: <b style="all:unset;font-weight:600">Menü → Ayarlar → Telefon eşleştir</b></span></div>
+    <div class="pstep"><b>3</b><span>Ekrandaki QR kodunu telefonun <b style="all:unset;font-weight:600">kamerasıyla</b> okut. Uygulama kendiliğinden açılır.</span></div>
+    <div class="note" style="margin-top:12px">Uygulamayı ana ekrana eklediysen: eşleştirmeden sonra eski simgeyi sil, Safari'den yeniden ana ekrana ekle.</div>
+    <button type="button" class="link" id="manualBtn">Bilgileri elle gir</button>
+    <div id="manualBox" hidden>
+      <label class="field"><span>Sunucu adresi</span><input id="fHost" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <label class="field"><span>Kullanıcı adı</span><input id="fUser" autocomplete="off" autocapitalize="off"></label>
+      <label class="field"><span>Şifre</span><input id="fPass" type="password" autocomplete="off"></label>
+      <button class="save" type="submit">Bağlan</button>
+    </div>
     <div class="err" id="fErr"></div>
-    <button class="save" type="submit">Connect</button>
-    <button type="button" class="hold" id="closeSheet" style="display:block">Cancel</button>
+    <button type="button" class="hold" id="closeSheet" style="display:block">Kapat</button>
   </form>
 </div>
 
 <div class="sheet" id="aSheet" role="dialog" aria-modal="true" aria-labelledby="aT">
   <form class="box" id="authForm" autocomplete="on">
-    <h3 id="aT">Sign in</h3>
-    <div class="note" id="aSub">Use your name and PIN.</div>
-    <label class="field"><span>Name</span><input id="aName" autocomplete="username" autocapitalize="words" maxlength="16"></label>
+    <h3 id="aT">Giriş</h3>
+    <div class="note" id="aSub">Adın ve PIN'in.</div>
+    <label class="field"><span>Ad</span><input id="aName" autocomplete="username" autocapitalize="words" maxlength="16"></label>
     <label class="field"><span>PIN</span><input id="aPin" type="password" autocomplete="current-password" maxlength="32"></label>
-    <label class="field" id="aPin2W" hidden><span>Repeat PIN</span><input id="aPin2" type="password" autocomplete="new-password" maxlength="32"></label>
+    <label class="field" id="aPin2W" hidden><span>PIN tekrar</span><input id="aPin2" type="password" autocomplete="new-password" maxlength="32"></label>
     <div class="err" id="aErr"></div>
-    <button class="save" type="submit" id="aBtn">Sign in</button>
+    <button class="save" type="submit" id="aBtn">Giriş yap</button>
   </form>
 </div>
 
@@ -278,20 +297,33 @@ let client = null, online = false, onlineKnown = false, st = null, prog = null, 
 
 function setConn(text, cls) { $('conn').textContent = text; $('dot').className = 'dot ' + (cls || ''); }
 
+// ---- QR eslestirme: termostat ekranindaki QR -> http://cihaz:8080/p/kod -> buraya #pair=... ile yonlendirir ----
+function readPair() {
+  const m = location.hash.match(/^#pair=([A-Za-z0-9_-]+)$/); if (!m) return false;
+  try {
+    let b = m[1].replace(/-/g, '+').replace(/_/g, '/'); while (b.length % 4) b += '=';
+    const j = JSON.parse(decodeURIComponent(escape(atob(b))));
+    if (j.u && j.p) { store.set('host', j.h || DEF_HOST); store.set('user', j.u); store.set('pass', j.p); store.set('paired', '1'); }
+  } catch (e) {}
+  history.replaceState(null, '', location.pathname + location.search);   // bilgi adres cubugunda kalmasin
+  return true;
+}
+readPair();
+window.addEventListener('hashchange', () => { if (readPair()) { $('sheet').classList.remove('show'); connect(); } });   // uygulama aciksa da yakala
 function connect() {
   const host = store.get('host', DEF_HOST), user = store.get('user', ''), pass = store.get('pass', '');
   if (!user || !pass) { openSheet(); return; }
   if (client) { try { client.end(true); } catch (e) {} }
-  setConn('Connecting…');
+  setConn('Bağlanıyor…');
   client = mqtt.connect('wss://' + host + ':8084/mqtt', { username: user, password: pass, clientId: 'phone-' + Math.random().toString(16).slice(2, 10), reconnectPeriod: 4000, connectTimeout: 8000, clean: true });
-  client.on('connect', () => { applyOnline(); setConn(online ? 'Online' : 'Broker OK', online ? 'on' : ''); client.subscribe(BASE + '/+', { qos: 1 }, () => authInit()); });
-  client.on('reconnect', () => setConn('Reconnecting…'));
-  client.on('offline', () => { setConn('Offline', 'off'); applyOnline(); });
+  client.on('connect', () => { applyOnline(); setConn(online ? 'Çevrimiçi' : 'Sunucu bağlı', online ? 'on' : ''); client.subscribe(BASE + '/+', { qos: 1 }, () => authInit()); });
+  client.on('reconnect', () => setConn('Yeniden bağlanıyor…'));
+  client.on('offline', () => { setConn('Bağlantı yok', 'off'); applyOnline(); });
   client.on('close', applyOnline);
-  client.on('error', e => { setConn('Login failed', 'off'); $('fErr').textContent = (e && e.message) || 'Connection error'; });
+  client.on('error', e => { setConn('Bağlanamadı', 'off'); $('fErr').textContent = 'Sunucuya bağlanılamadı. Telefonu yeniden eşleştir.'; });
   client.on('message', (topic, msg) => {
     const key = topic.slice(BASE.length + 1), text = msg.toString();
-    if (key === 'online') { online = text === '1'; onlineKnown = true; setConn(online ? 'Online' : 'Thermostat offline', online ? 'on' : 'off'); applyOnline(); return; }
+    if (key === 'online') { online = text === '1'; onlineKnown = true; setConn(online ? 'Çevrimiçi' : 'Termostat çevrimdışı', online ? 'on' : 'off'); applyOnline(); return; }
     let d; try { d = JSON.parse(text); } catch (e) { return; }
     if (key === 'log') { onLog(d); return; }
     if (key === 'blog') { onBlog(d); return; }
@@ -307,11 +339,11 @@ function isLive() { return online && client && client.connected; }
 function lastSeen() {
   if (st && typeof st.ts === 'number' && st.ts > 1.6e9) {
     const m = Math.max(0, Math.round((Date.now() / 1000 - st.ts) / 60)), d = new Date(st.ts * 1000);
-    const hm = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-    if (m < 1) return 'just now';
-    if (m < 60) return m + ' min ago';
-    if (m < 1440) return hm + ' (' + Math.floor(m / 60) + ' h ago)';
-    return d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ', ' + hm;
+    const hm = d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+    if (m < 1) return 'az önce';
+    if (m < 60) return m + ' dk önce';
+    if (m < 1440) return hm + ' (' + Math.floor(m / 60) + ' sa önce)';
+    return d.toLocaleDateString('tr-TR', { month: 'short', day: 'numeric' }) + ', ' + hm;
   }
   return st && st.clock ? st.clock : '--';
 }
@@ -319,9 +351,9 @@ function applyOnline() {
   const live = isLive();
   document.body.classList.toggle('stale', !live);
   const n = $('offnote');
-  if (!client || !client.connected) n.innerHTML = '<b>No connection to the server.</b> Showing the last values received. Controls are locked.';
-  else if (!onlineKnown) n.innerHTML = 'Waiting for the thermostat…';
-  else n.innerHTML = '<b>Thermostat offline</b>' + (st ? ' · last seen <b>' + esc(lastSeen()) + '</b>' : '') + '<br>Values shown are from then, not live. Controls are locked until it reconnects.';
+  if (!client || !client.connected) n.innerHTML = '<b>Sunucuya bağlantı yok.</b> Son alınan değerler gösteriliyor. Kontroller kilitli.';
+  else if (!onlineKnown) n.innerHTML = 'Termostat bekleniyor…';
+  else n.innerHTML = '<b>Termostat çevrimdışı</b>' + (st ? ' · son görülme <b>' + esc(lastSeen()) + '</b>' : '') + '<br>Değerler o zamana ait, canlı değil. Tekrar bağlanana kadar kontroller kilitli.';
   renderState();
 }
 setInterval(() => { if (!isLive()) applyOnline(); }, 30000);
@@ -333,17 +365,17 @@ function renderState() {
   $('roomC').textContent = has ? fmtH(st.t) + ' °C' : '-- °C';
   $('hum').textContent = typeof st.h === 'number' ? st.h + '%' : '--';
   $('batWrap').hidden = typeof st.bat !== 'number';
-  if (typeof st.bat === 'number') $('bat').textContent = st.bat + '%' + (st.cfault ? ' · charge fault' : st.chg ? ' ⚡' : st.full ? ' · full' : '');
-  $('clockWrap').hidden = !st.clock; if (st.clock) $('clock').textContent = st.clock + (st.src === 'base' ? ' · base sensor' : st.src === 'none' ? ' · no sensor!' : '');
+  if (typeof st.bat === 'number') $('bat').textContent = st.bat + '%' + (st.cfault ? ' · şarj hatası' : st.chg ? ' ⚡' : st.full ? ' · dolu' : '');
+  $('clockWrap').hidden = !st.clock; if (st.clock) $('clock').textContent = st.clock + (st.src === 'base' ? ' · baz sensörü' : st.src === 'none' ? ' · sensör yok!' : '');
   const off = st.mode === 'off', live = isLive();
   const s = $('state');
-  s.textContent = !live ? 'Offline' : off ? 'Heat off' : st.heat ? 'Heating' : 'Idle';
+  s.textContent = !live ? 'Çevrimdışı' : off ? 'Isıtma kapalı' : st.heat ? 'Isıtılıyor' : 'Beklemede';
   s.className = 'state' + (live && st.heat ? ' heat' : '');
-  $('clockLbl').textContent = live ? 'Device' : 'Last seen';
+  $('clockLbl').textContent = live ? 'Cihaz' : 'Son görülme';
   if (!live) $('clock').textContent = lastSeen();
   if (pendingTgt === null) $('tgt').textContent = off ? '--' : fmtH(cToF(st.tgt)) + '°';
-  $('tgtLbl').textContent = st.mode === 'away' ? 'Away target' : st.hold ? 'Target (hold)' : 'Target';
-  $('next').textContent = st.mode === 'schedule' && st.next && !st.hold ? 'Next: ' + st.next + ' → ' + fmtH(cToF(st.nextT)) + '°F' : st.mode === 'away' ? 'Away mode keeps the house at this temperature' : '';
+  $('tgtLbl').textContent = st.mode === 'away' ? 'Dışarıda hedefi' : st.hold ? 'Hedef (geçici)' : 'Hedef';
+  $('next').textContent = st.mode === 'schedule' && st.next && !st.hold ? 'Sıradaki: ' + st.next + ' → ' + fmtH(cToF(st.nextT)) + '°F' : st.mode === 'away' ? 'Dışarıda modu evi bu sıcaklıkta tutar' : '';
   $('resume').style.display = st.mode === 'schedule' && st.hold ? 'block' : 'none';
   for (const b of $('modes').children) b.classList.toggle('sel', b.dataset.m === st.mode);
   // ring: 50..86 F
@@ -368,30 +400,30 @@ function renderSched() {
   $('sched').innerHTML = draft[day].map((p, i) => {
     const t = String(p.h).padStart(2, '0') + ':' + String(p.m).padStart(2, '0');
     return '<div class="srow' + (p.on ? '' : ' off') + '"><div class="shead"><span class="pname">' + esc(p.name) + '</span>' +
-      '<button class="sw' + (p.on ? ' on' : '') + '" data-i="' + i + '" data-k="on" aria-label="' + esc(p.name) + ' on or off"></button></div>' +
-      '<div class="pctl"><input type="time" step="900" value="' + t + '" data-i="' + i + '" data-k="time" aria-label="' + esc(p.name) + ' time">' +
-      '<div class="mini"><button data-i="' + i + '" data-k="dn" aria-label="Colder">−</button><span class="num">' + fmtH(cToF(p.t)) + '°F</span><button data-i="' + i + '" data-k="up" aria-label="Warmer">+</button></div></div></div>';
+      '<button class="sw' + (p.on ? ' on' : '') + '" data-i="' + i + '" data-k="on" aria-label="' + esc(p.name) + ' aç/kapat"></button></div>' +
+      '<div class="pctl"><input type="time" step="900" value="' + t + '" data-i="' + i + '" data-k="time" aria-label="' + esc(p.name) + ' saati">' +
+      '<div class="mini"><button data-i="' + i + '" data-k="dn" aria-label="Daha soğuk">−</button><span class="num">' + fmtH(cToF(p.t)) + '°F</span><button data-i="' + i + '" data-k="up" aria-label="Daha sıcak">+</button></div></div></div>';
   }).join('');
   $('saveSched').disabled = JSON.stringify(draft) === JSON.stringify(prog);
 }
 
 const CFG = [
-  { k: 'sound', name: 'Sound', type: 'sw' },
-  { k: 'reachBeep', name: 'Beep when target reached', type: 'sw' },
-  { k: 'humHi', name: 'Humidity above', type: 'pct', min: 40, max: 90 },
-  { k: 'humLo', name: 'Humidity below', type: 'pct', min: 15, max: 60 },
-  { k: 'offsetF', name: 'Temperature offset', type: 'off' },
-  { k: 'awayT', name: 'Away temperature', type: 'temp' },
-  { k: 'bright', name: 'Screen brightness', type: 'lvl' },
-  { k: 'batV', name: 'Battery voltage (calibrate)', type: 'bv' }
+  { k: 'sound', name: 'Ses', type: 'sw' },
+  { k: 'reachBeep', name: 'Hedefe ulaşınca bip', type: 'sw' },
+  { k: 'humHi', name: 'Nem üst sınırı', type: 'pct', min: 40, max: 90 },
+  { k: 'humLo', name: 'Nem alt sınırı', type: 'pct', min: 15, max: 60 },
+  { k: 'offsetF', name: 'Sıcaklık düzeltme', type: 'off' },
+  { k: 'awayT', name: 'Dışarıda sıcaklığı', type: 'temp' },
+  { k: 'bright', name: 'Ekran parlaklığı', type: 'lvl' },
+  { k: 'batV', name: 'Pil voltajı (kalibrasyon)', type: 'bv' }
 ];
 function cfgVal(c) {
   const v = cfg[c.k];
-  if (c.type === 'pct') return v ? v + '%' : 'Off';
+  if (c.type === 'pct') return v ? '%' + v : 'Kapalı';
   if (c.type === 'off') return (v > 0 ? '+' : '') + v.toFixed(1) + '°F';
   if (c.type === 'temp') return fmtH(cToF(v)) + '°F';
   if (c.type === 'lvl') return (v || 3) + ' / 5';
-  if (c.type === 'bv') return batV() ? batV().toFixed(2) + ' V' + (st && (st.usb || st.chg) ? ' (charging)' : '') : '--';
+  if (c.type === 'bv') return batV() ? batV().toFixed(2) + ' V' + (st && (st.usb || st.chg) ? ' (şarjda)' : '') : '--';
   return '';
 }
 function batV() { return st && typeof st.bmv === 'number' && st.bmv > 2500 ? st.bmv / 1000 : 0; }
@@ -399,8 +431,8 @@ function renderCfg() {
   if (!cfg) return;
   $('cfg').innerHTML = CFG.map(c => '<div class="row"><div class="pname" style="font-weight:500">' + c.name + '</div><div class="pctl">' +
     (c.type === 'sw' ? '<button class="sw' + (cfg[c.k] ? ' on' : '') + '" data-c="' + c.k + '" aria-label="' + c.name + '"></button>'
-      : '<div class="mini"><button data-c="' + c.k + '" data-dir="-1" aria-label="Decrease">−</button><span class="num" style="width:72px">' + esc(cfgVal(c)) + '</span><button data-c="' + c.k + '" data-dir="1" aria-label="Increase">+</button></div>') +
-    '</div></div>').join('') + '<div class="note" style="margin-top:10px">Battery voltage: unplug the charger, wait 1 min, measure BAT–GND with a multimeter, then press − / + until this matches. Saved on the device.</div>';
+      : '<div class="mini"><button data-c="' + c.k + '" data-dir="-1" aria-label="Azalt">−</button><span class="num" style="width:72px">' + esc(cfgVal(c)) + '</span><button data-c="' + c.k + '" data-dir="1" aria-label="Artır">+</button></div>') +
+    '</div></div>').join('') + '<div class="note" style="margin-top:10px">Pil voltajı: şarj kablosunu çıkar, 1 dk bekle, multimetreyle BAT–GND ölç, bu değer aynı olana kadar − / + bas. Cihaza kaydedilir.</div>';
 }
 function changeCfg(k, dir) {
   const c = CFG.find(x => x.k === k), v = cfg[k]; let n;
@@ -408,7 +440,7 @@ function changeCfg(k, dir) {
   if (c.type === 'pct') { n = v ? v + dir * 5 : (dir > 0 ? c.min : 0); if (n < c.min) n = 0; if (n > c.max) n = c.max; }
   if (c.type === 'off') n = Math.max(-5, Math.min(5, v + dir * 0.5));
   if (c.type === 'lvl') n = Math.max(1, Math.min(5, (v || 3) + dir));
-  if (c.type === 'bv') { if (!batV()) return; if (st && (st.usb || st.chg)) { alert('Unplug the charger first: calibrate on battery only.'); return; } n = Math.round((batV() + dir * 0.01) * 100) / 100; st.bmv = Math.round(n * 1000); renderCfg(); send({ cfg: { batV: n } }); return; }
+  if (c.type === 'bv') { if (!batV()) return; if (st && (st.usb || st.chg)) { alert('Önce şarj kablosunu çıkar: kalibrasyon sadece pildeyken yapılır.'); return; } n = Math.round((batV() + dir * 0.01) * 100) / 100; st.bmv = Math.round(n * 1000); renderCfg(); send({ cfg: { batV: n } }); return; }
   if (c.type === 'temp') n = Math.round(fToC(Math.max(50, Math.min(86, half(cToF(v)) + dir * 0.5))) * 10) / 10;
   cfg[k] = n; renderCfg(); send({ cfg: { [k]: n } });
 }
@@ -431,15 +463,16 @@ $('sched').addEventListener('change', e => {
   const [h, m] = e.target.value.split(':').map(Number); const p = draft[day][+e.target.dataset.i];
   if (!isNaN(h)) { p.h = h; p.m = m - (m % 15); } renderSched();
 });
-$('saveSched').onclick = () => { send({ program: draft }); prog = JSON.parse(JSON.stringify(draft)); renderSched(); $('saveSched').textContent = 'Saved ✓'; setTimeout(() => $('saveSched').textContent = 'Save schedule', 1500); };
+$('saveSched').onclick = () => { send({ program: draft }); prog = JSON.parse(JSON.stringify(draft)); renderSched(); $('saveSched').textContent = 'Kaydedildi ✓'; setTimeout(() => $('saveSched').textContent = 'Programı kaydet', 1500); };
 $('cfg').addEventListener('click', e => { const b = e.target.closest('button'); if (b && cfg) changeCfg(b.dataset.c, +(b.dataset.dir || 0)); });
 
-function openSheet() { $('fHost').value = store.get('host', DEF_HOST); $('fUser').value = store.get('user', 'telefon'); $('fPass').value = store.get('pass', ''); $('sheet').classList.add('show'); }
+function openSheet() { $('fHost').value = store.get('host', DEF_HOST); $('fUser').value = store.get('user', ''); $('fPass').value = store.get('pass', ''); $('sheet').classList.add('show'); }
+$('manualBtn').onclick = () => { $('manualBox').hidden = !$('manualBox').hidden; };
 $('gearBtn').onclick = openSheet;
 $('closeSheet').onclick = () => $('sheet').classList.remove('show');
 $('connForm').addEventListener('submit', e => {
   e.preventDefault();
-  if (!$('fUser').value || !$('fPass').value) { $('fErr').textContent = 'Enter username and password.'; return; }
+  if (!$('fUser').value || !$('fPass').value) { $('fErr').textContent = 'Kullanıcı adı ve şifre gir.'; return; }
   store.set('host', $('fHost').value.trim()); store.set('user', $('fUser').value.trim()); store.set('pass', $('fPass').value);
   $('fErr').textContent = ''; $('sheet').classList.remove('show'); connect();
 });
@@ -453,9 +486,9 @@ function loc() { return { lat: +store.get('lat', '37.3861'), lon: +store.get('lo
 function periodBounds() {
   const d = new Date(); d.setHours(0, 0, 0, 0);
   let a, b, label;
-  if (R.range === 'day') { a = new Date(d); a.setDate(a.getDate() + R.off); b = new Date(a); b.setDate(b.getDate() + 1); label = a.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }); }
-  if (R.range === 'week') { b = new Date(d); b.setDate(b.getDate() + 1 + R.off * 7); a = new Date(b); a.setDate(a.getDate() - 7); const e = new Date(b - 1); label = a.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' – ' + e.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); }
-  if (R.range === 'month') { a = new Date(d.getFullYear(), d.getMonth() + R.off, 1); b = new Date(a.getFullYear(), a.getMonth() + 1, 1); label = a.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }); }
+  if (R.range === 'day') { a = new Date(d); a.setDate(a.getDate() + R.off); b = new Date(a); b.setDate(b.getDate() + 1); label = a.toLocaleDateString('tr-TR', { weekday: 'short', month: 'short', day: 'numeric' }); }
+  if (R.range === 'week') { b = new Date(d); b.setDate(b.getDate() + 1 + R.off * 7); a = new Date(b); a.setDate(a.getDate() - 7); const e = new Date(b - 1); label = a.toLocaleDateString('tr-TR', { month: 'short', day: 'numeric' }) + ' – ' + e.toLocaleDateString('tr-TR', { month: 'short', day: 'numeric' }); }
+  if (R.range === 'month') { a = new Date(d.getFullYear(), d.getMonth() + R.off, 1); b = new Date(a.getFullYear(), a.getMonth() + 1, 1); label = a.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' }); }
   if (R.range === 'year') { a = new Date(d.getFullYear() + R.off, 0, 1); b = new Date(a.getFullYear() + 1, 0, 1); label = String(a.getFullYear()); }
   return { from: Math.floor(a / 1000), to: Math.floor(b / 1000) - 1, label };
 }
@@ -463,19 +496,19 @@ function rStatus(t) { $('rStatus').textContent = t || ''; }
 function loadReport() {
   const p = periodBounds(); $('rWhen').textContent = p.label;
   drawReport();
-  if (!client || !client.connected) { rStatus('Not connected'); return; }
+  if (!client || !client.connected) { rStatus('Bağlı değil'); return; }
   const id = Math.random().toString(36).slice(2, 9);
   R.pend = { id, from: p.from, to: Math.min(p.to, Math.floor(Date.now() / 1000)), got: 0 };
-  rStatus('Loading…');
+  rStatus('Yükleniyor…');
   send({ log: { from: R.pend.from, to: R.pend.to, id } });
   fetchOutside(p.from, Math.min(p.to, Math.floor(Date.now() / 1000)));
-  clearTimeout(R.tmo); R.tmo = setTimeout(() => { if (R.pend && R.pend.id === id) { rStatus('Device did not answer'); R.pend = null; } }, 20000);
+  clearTimeout(R.tmo); R.tmo = setTimeout(() => { if (R.pend && R.pend.id === id) { rStatus('Cihaz cevap vermedi'); R.pend = null; } }, 20000);
 }
 function onLog(d) {
   if (!R.pend || d.id !== R.pend.id) return;
   for (const r of d.rows) R.rows.set(r[0], { t: r[1] / 10, tMin: r[2] / 10, tMax: r[3] / 10, h: r[4], hMin: r[5], hMax: r[6], heat: r[7], tgt: r[8] / 10, mode: r[9] });
   R.pend.got += d.rows.length;
-  if (d.last) { rStatus(R.pend.got ? '' : 'No records yet'); R.pend = null; }
+  if (d.last) { rStatus(R.pend.got ? '' : 'Henüz kayıt yok'); R.pend = null; }
   drawReport();
 }
 const ymd = s => { const d = new Date(s * 1000); return d.toISOString().slice(0, 10); };
@@ -491,7 +524,7 @@ async function fetchOutside(from, to) {
       const j = await (await fetch(u)).json();
       const H = j.hourly; if (!H) continue;
       H.time.forEach((t, i) => { if (H.temperature_2m[i] !== null) R.out.set(t - t % HR, { t: H.temperature_2m[i], h: H.relative_humidity_2m[i] }); });
-    } catch (e) { rStatus('Outside weather unavailable'); }
+    } catch (e) { rStatus('Dış hava alınamadı'); }
   }
   drawReport();
 }
@@ -512,7 +545,7 @@ function svgChart(pts, lines, opt) {      // lines: [{key,color,dash}], opt: {mi
   let vals = []; lines.forEach(l => pts.forEach(p => { if (p[l.key] !== null && p[l.key] !== undefined) vals.push(p[l.key]); }));
   (opt.hlines || []).forEach(v => vals.push(v));
   if (opt.bars) pts.forEach(p => { if (p[opt.bars] !== null && p[opt.bars] !== undefined) vals.push(p[opt.bars]); });
-  if (!vals.length) return '<div class="note">No data for this period yet.</div>';
+  if (!vals.length) return '<div class="note">Bu dönem için henüz veri yok.</div>';
   let mn = opt.min !== undefined ? opt.min : Math.floor(Math.min(...vals) - 2), mx = opt.max !== undefined ? opt.max : Math.ceil(Math.max(...vals) + 2);
   if (mx <= mn) mx = mn + 1;
   const x = i => L + (W - L - 4) * (n === 1 ? .5 : i / (n - 1)), y = v => T + (H - T - B) * (1 - (v - mn) / (mx - mn));
@@ -524,7 +557,7 @@ function svgChart(pts, lines, opt) {      // lines: [{key,color,dash}], opt: {mi
     if (d) g += '<path d="' + d + '" fill="none" stroke="' + l.color + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"' + (l.dash ? ' stroke-dasharray="4 3"' : '') + '/>'; });
   const step = Math.max(1, Math.ceil(n / 6));
   pts.forEach((p, i) => { if (i % step) return; const d = new Date(p.k * 1000);
-    const lab = R.range === 'day' ? d.getHours() + ':00' : R.range === 'week' ? d.toLocaleDateString(undefined, { weekday: 'short' }) + (d.getHours() ? ' ' + d.getHours() + 'h' : '') : R.range === 'month' ? d.getDate() : d.toLocaleDateString(undefined, { month: 'short' });
+    const lab = R.range === 'day' ? d.getHours() + ':00' : R.range === 'week' ? d.toLocaleDateString('tr-TR', { weekday: 'short' }) + (d.getHours() ? ' ' + d.getHours() + ':00' : '') : R.range === 'month' ? d.getDate() : d.toLocaleDateString('tr-TR', { month: 'short' });
     g += '<text x="' + x(i) + '" y="' + (H - 4) + '" fill="#a39a90" font-size="9" text-anchor="middle">' + esc(lab) + '</text>'; });
   return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(opt.label || 'chart') + '">' + g + '</svg>';
 }
@@ -532,13 +565,13 @@ function drawReport() {
   const p = periodBounds(), pts = series(p);
   const F = v => v === null ? null : cToF(v);
   const tp = pts.map(q => ({ k: q.k, room: F(q.t), out: F(q.ot), tg: F(q.tg) }));
-  $('cTemp').innerHTML = svgChart(tp, [{ key: 'out', color: '#6db3ff' }, { key: 'tg', color: '#8a8178', dash: 1 }, { key: 'room', color: '#ff8a3d' }], { label: 'Temperature' });
+  $('cTemp').innerHTML = svgChart(tp, [{ key: 'out', color: '#6db3ff' }, { key: 'tg', color: '#8a8178', dash: 1 }, { key: 'room', color: '#ff8a3d' }], { label: 'Sıcaklık' });
   const daily = R.range === 'month' || R.range === 'year';
-  $('cHeatT').textContent = daily ? 'Heating on (hours per day)' : 'Heating on (minutes per hour)';
+  $('cHeatT').textContent = daily ? 'Isıtma süresi (saat/gün)' : 'Isıtma süresi (dk/saat)';
   const hp = pts.map(q => ({ k: q.k, v: q.heat === null ? null : (daily ? q.heat / 60 : q.heat) }));
-  $('cHeat').innerHTML = svgChart(hp, [], { min: 0, max: daily ? Math.max(1, Math.ceil(Math.max(0, ...hp.map(q => q.v || 0)))) : 60, bars: 'v', label: 'Heating runtime' });
+  $('cHeat').innerHTML = svgChart(hp, [], { min: 0, max: daily ? Math.max(1, Math.ceil(Math.max(0, ...hp.map(q => q.v || 0)))) : 60, bars: 'v', label: 'Isıtma süresi' });
   const lim = []; if (cfg && cfg.humHi) lim.push(cfg.humHi); if (cfg && cfg.humLo) lim.push(cfg.humLo);
-  $('cHum').innerHTML = svgChart(pts.map(q => ({ k: q.k, h: q.h, oh: q.oh })), [{ key: 'oh', color: '#6db3ff' }, { key: 'h', color: '#58d68d' }], { min: 0, max: 100, hlines: lim, label: 'Humidity' });
+  $('cHum').innerHTML = svgChart(pts.map(q => ({ k: q.k, h: q.h, oh: q.oh })), [{ key: 'oh', color: '#6db3ff' }, { key: 'h', color: '#58d68d' }], { min: 0, max: 100, hlines: lim, label: 'Nem' });
   // scatter: one dot per day (week/month/year)
   const days = new Map();
   for (const t of rangeHours(p)) { const r = R.rows.get(t), o = R.out.get(t); if (!r) continue; const d = new Date(t * 1000), k = d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate();
@@ -551,15 +584,15 @@ function drawReport() {
     let g = ''; for (let k = 0; k <= 4; k++) { const v = y1 * k / 4; g += '<line x1="' + L + '" x2="' + W + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="#2e2924"/><text x="' + (L - 4) + '" y="' + (Y(v) + 3) + '" fill="#a39a90" font-size="9" text-anchor="end">' + (+v.toFixed(1)) + 'h</text>'; }
     for (let k = 0; k <= 4; k++) { const v = x0 + (x1 - x0) * k / 4; g += '<text x="' + X(v) + '" y="' + (H - 4) + '" fill="#a39a90" font-size="9" text-anchor="middle">' + Math.round(v) + '°F</text>'; }
     sc.forEach(q => g += '<circle cx="' + X(q.x) + '" cy="' + Y(q.y) + '" r="4" fill="#ff8a3d" fill-opacity=".8"/>');
-    $('cScat').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Daily heating hours versus outside temperature">' + g + '</svg>';
-  } else $('cScat').innerHTML = '<div class="note">Needs full days of data with outside weather.</div>';
+    $('cScat').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Günlük ısıtma saati ve dış sıcaklık">' + g + '</svg>';
+  } else $('cScat').innerHTML = '<div class="note">Dış hava verisiyle birlikte tam günler gerekiyor.</div>';
   // KPIs
   let n = 0, st = 0, sh = 0, heat = 0, on = 0, ot = 0, hiH = 0, loH = 0;
   for (const t of rangeHours(p)) { const r = R.rows.get(t), o = R.out.get(t); if (r) { n++; st += r.t; sh += r.h; heat += r.heat; if (cfg && cfg.humHi && r.h > cfg.humHi) hiH++; if (cfg && cfg.humLo && r.h < cfg.humLo) loH++; } if (o) { on++; ot += o.t; } }
   const k = (lab, v) => '<div class="kpi"><div class="k">' + lab + '</div><div class="v">' + v + '</div></div>';
-  $('rKpis').innerHTML = k('Heating on', n ? (heat / 60).toFixed(1) + ' h' : '--') + k('Avg room', n ? fmtH(cToF(st / n)) + '°F' : '--') +
-    k('Avg outside', on ? fmtH(cToF(ot / on)) + '°F' : '--') + k('Avg humidity', n ? Math.round(sh / n) + '%' : '--') +
-    ((hiH || loH) ? k('Humidity out of range', (hiH + loH) + ' h') : '') + k('Hours recorded', n + ' / ' + rangeHours(p).filter(t => t * 1000 <= Date.now()).length);
+  $('rKpis').innerHTML = k('Isıtma', n ? (heat / 60).toFixed(1) + ' sa' : '--') + k('Ort. oda', n ? fmtH(cToF(st / n)) + '°F' : '--') +
+    k('Ort. dışarı', on ? fmtH(cToF(ot / on)) + '°F' : '--') + k('Ort. nem', n ? '%' + Math.round(sh / n) : '--') +
+    ((hiH || loH) ? k('Nem sınır dışı', (hiH + loH) + ' sa') : '') + k('Kayıtlı saat', n + ' / ' + rangeHours(p).filter(t => t * 1000 <= Date.now()).length);
 }
 function downloadCsv() {
   const p = periodBounds(), lines = ['time_local,room_avg_F,room_min_F,room_max_F,target_F,humidity_avg,humidity_min,humidity_max,heating_minutes,outside_F,outside_humidity,mode'];
@@ -579,28 +612,28 @@ const B = { id: '', parts: [], t: 0 };
 function onBlog(d) {
   if (!B.id || d.id !== B.id) return;
   B.parts[d.seq] = d.csv || '';
-  $('bStat').textContent = 'Receiving… ' + B.parts.filter(x => x !== undefined).length + ' parts';
+  $('bStat').textContent = 'Alınıyor… ' + B.parts.filter(x => x !== undefined).length + ' parça';
   if (d.last) {
     const txt = B.parts.join(''), blob = new Blob([txt], { type: 'text/csv' }), a = document.createElement('a');
     const now = new Date(), stamp = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0') + '_' + String(now.getHours()).padStart(2, '0') + String(now.getMinutes()).padStart(2, '0');
     a.href = URL.createObjectURL(blob); a.download = 'battery_log_' + stamp + '.csv'; document.body.appendChild(a); a.click(); a.remove();
-    $('bStat').textContent = 'Saved ' + Math.max(0, txt.split('\n').length - 2) + ' rows.'; B.id = '';
+    $('bStat').textContent = Math.max(0, txt.split('\n').length - 2) + ' satır kaydedildi.'; B.id = '';
   }
 }
-$('bLog').onclick = () => { B.id = String(Date.now() % 1e9); B.parts = []; $('bStat').textContent = 'Requesting…'; send({ blog: { id: B.id } }); };
-$('bClr').onclick = () => { if (confirm('Delete the battery log on the thermostat?')) { send({ blog: { clear: true } }); $('bStat').textContent = 'Battery log cleared.'; } };
+$('bLog').onclick = () => { B.id = String(Date.now() % 1e9); B.parts = []; $('bStat').textContent = 'İsteniyor…'; send({ blog: { id: B.id } }); };
+$('bClr').onclick = () => { if (confirm('Termostattaki pil kaydı silinsin mi?')) { send({ blog: { clear: true } }); $('bStat').textContent = 'Pil kaydı silindi.'; } };
 
 $('rLoc').onclick = () => {
-  if (!navigator.geolocation) { rStatus('Location not available'); return; }
-  rStatus('Getting location…');
-  navigator.geolocation.getCurrentPosition(pos => { store.set('lat', pos.coords.latitude.toFixed(3)); store.set('lon', pos.coords.longitude.toFixed(3)); R.out.clear(); rStatus('Location saved'); loadReport(); },
-    () => rStatus('Location denied – using Mountain View'));
+  if (!navigator.geolocation) { rStatus('Konum kullanılamıyor'); return; }
+  rStatus('Konum alınıyor…');
+  navigator.geolocation.getCurrentPosition(pos => { store.set('lat', pos.coords.latitude.toFixed(3)); store.set('lon', pos.coords.longitude.toFixed(3)); R.out.clear(); rStatus('Konum kaydedildi'); loadReport(); },
+    () => rStatus('Konum izni yok – Mountain View kullanılıyor'));
 };
 
-// ================= SIGN-IN + USERS (stored on the thermostat) =================
-const A = { u: store.get('au', ''), tok: store.get('atok', ''), admin: store.get('aadm', '') === '1', mode: 'login', pend: new Map(), ready: false };
-const ERR = { bad: 'Wrong name or PIN.', locked: 'Too many wrong tries. Wait 1 minute.', name: 'Name: 1–16 letters, numbers, space, - _ .', pin: 'PIN: 4–32 characters, no commas.',
-  exists: 'That name is already taken.', full: 'User limit reached (8).', lastadmin: 'Keep at least one admin.', perm: 'Only an admin can do that.', nouser: 'User not found.', auth: 'Please sign in again.', timeout: 'Thermostat did not answer.' };
+// ================= GIRIS + KULLANICILAR (termostatta saklanir) =================
+const A = { u: store.get('au', ''), tok: store.get('atok', ''), admin: store.get('aadm', '') === '1', mode: 'login', pend: new Map(), ready: false, open: '', sel: '' };
+const ERR = { bad: 'Ad ya da PIN yanlış.', locked: 'Çok fazla yanlış deneme. 1 dakika bekle.', name: 'Ad: 1–16 karakter; harf, rakam, boşluk, - _ .', pin: 'PIN: 4–32 karakter, virgül olmasın.',
+  exists: 'Bu ad zaten var.', full: 'En fazla 8 kullanıcı olabilir.', lastadmin: 'En az bir yönetici kalmalı.', perm: 'Bunu sadece yönetici yapabilir.', nouser: 'Kullanıcı bulunamadı.', auth: 'Lütfen tekrar giriş yap.', timeout: 'Termostat cevap vermedi.' };
 function authCall(op, extra) {
   return new Promise(res => {
     if (!client || !client.connected) return res({ err: 'timeout' });
@@ -619,15 +652,36 @@ function onAuth(d) {
 function setSession(r) {
   A.u = r ? r.u : ''; A.tok = r ? r.tok : ''; A.admin = !!(r && r.admin);
   store.set('au', A.u); store.set('atok', A.tok); store.set('aadm', A.admin ? '1' : '');
-  $('meLbl').textContent = A.u ? 'Signed in as ' + A.u + (A.admin ? ' · admin' : '') : '';
-  $('adminBox').hidden = !A.admin;
-  if (A.admin) { loadUsers(); loadAudit(); }
+  $('meLbl').textContent = A.u ? 'Giriş yapan: ' + A.u + (A.admin ? ' (yönetici)' : '') : '';
+  A.open = ''; A.sel = ''; renderAcct();
 }
+// Hesap menusu: numarali, basit
+function renderAcct() {
+  const items = [];
+  if (A.admin) { items.push(['users', 'Kullanıcılar']); items.push(['add', 'Kullanıcı ekle']); }
+  items.push(['pin', "PIN'imi değiştir"]);
+  if (A.admin) items.push(['log', 'Hareket kaydı']);
+  items.push(['out', 'Çıkış yap']);
+  $('acctMenu').innerHTML = A.u ? items.map((it, i) => '<button data-m="' + it[0] + '"' + (A.open === it[0] ? ' class="on"' : '') + '><b>' + (i + 1) + '</b>' + it[1] + '</button>').join('') : '';
+  $('uPanel').hidden = !(A.admin && (A.open === 'users' || A.open === 'add'));
+  $('addForm').hidden = A.open !== 'add';
+  $('aPanel').hidden = !(A.admin && A.open === 'log');
+}
+$('acctMenu').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return; const m = b.dataset.m;
+  if (m === 'pin') { const np = prompt('Yeni PIN (en az 4 karakter):'); if (np === null) return; if (np !== prompt('Yeni PIN tekrar:')) { alert('PIN\'ler aynı değil.'); return; }
+    const r = await authCall('pass', { np }); alert(r.ok ? 'PIN değişti.' : (ERR[r.err] || r.err)); return; }
+  if (m === 'out') { if (!confirm('Çıkış yapılsın mı?')) return; await authCall('logout'); setSession(null); showAuth('login'); return; }
+  A.open = A.open === m ? '' : m; A.sel = ''; renderAcct();
+  if (A.open === 'users' || A.open === 'add') loadUsers();
+  if (A.open === 'log') loadAudit();
+  if (A.open === 'add') setTimeout(() => $('nuName').focus(), 50);
+});
 function showAuth(mode, msg) {
   A.mode = mode;
-  $('aT').textContent = mode === 'setup' ? 'Create the first user' : 'Sign in';
-  $('aSub').textContent = mode === 'setup' ? 'No users yet. This first user becomes the admin.' : 'Use your name and PIN.';
-  $('aPin2W').hidden = mode !== 'setup'; $('aBtn').textContent = mode === 'setup' ? 'Create admin' : 'Sign in';
+  $('aT').textContent = mode === 'setup' ? 'İlk kullanıcıyı oluştur' : 'Giriş';
+  $('aSub').textContent = mode === 'setup' ? 'Henüz kullanıcı yok. Bu ilk kullanıcı yönetici olur.' : "Adın ve PIN'in.";
+  $('aPin2W').hidden = mode !== 'setup'; $('aBtn').textContent = mode === 'setup' ? 'Oluştur' : 'Giriş yap';
   $('aErr').textContent = msg || ''; if (A.u && mode === 'login') $('aName').value = A.u;
   $('aPin').value = ''; $('aPin2').value = ''; $('aSheet').classList.add('show');
 }
@@ -642,64 +696,69 @@ async function authInit() {
 $('authForm').addEventListener('submit', async e => {
   e.preventDefault();
   const u = $('aName').value.trim(), p = $('aPin').value;
-  if (A.mode === 'setup' && p !== $('aPin2').value) { $('aErr').textContent = 'PINs do not match.'; return; }
-  $('aErr').textContent = 'Please wait…';
+  if (A.mode === 'setup' && p !== $('aPin2').value) { $('aErr').textContent = "PIN'ler aynı değil."; return; }
+  $('aErr').textContent = 'Bekle…';
   const r = await authCall(A.mode === 'setup' ? 'setup' : 'login', { u, p });
-  if (!r.ok) { $('aErr').textContent = ERR[r.err] || ('Error: ' + r.err); return; }
+  if (!r.ok) { $('aErr').textContent = ERR[r.err] || ('Hata: ' + r.err); return; }
   setSession(r); $('aSheet').classList.remove('show'); loadReport();
 });
-$('signOut').onclick = async () => { await authCall('logout'); setSession(null); showAuth('login'); };
-$('myPin').onclick = async () => {
-  const np = prompt('New PIN (4–32 characters):'); if (np === null) return;
-  if (np !== prompt('Repeat the new PIN:')) { alert('PINs do not match.'); return; }
-  const r = await authCall('pass', { np }); alert(r.ok ? 'PIN changed.' : (ERR[r.err] || r.err));
-};
+let UL = [];
 async function loadUsers() {
-  $('uStat').textContent = 'Loading…';
+  $('uStat').textContent = 'Yükleniyor…';
   const r = await authCall('list');
   if (!r.ok) { $('uStat').textContent = ERR[r.err] || r.err; return; }
-  $('uStat').textContent = r.users.length + ' / 8';
-  $('uList').innerHTML = r.users.map(u => '<div class="urow"><span class="nm">' + esc(u.n) + (u.a ? '<span class="tag">admin</span>' : '') +
-    (u.n.toLowerCase() === A.u.toLowerCase() ? '<span class="tag" style="color:var(--mute)">you</span>' : '') + '</span><span class="ubtns">' +
-    '<button data-a="ren" data-u="' + esc(u.n) + '">Rename</button><button data-a="pin" data-u="' + esc(u.n) + '">PIN</button>' +
-    '<button data-a="adm" data-v="' + (u.a ? 0 : 1) + '" data-u="' + esc(u.n) + '">' + (u.a ? 'User' : 'Admin') + '</button>' +
-    '<button class="danger" data-a="del" data-u="' + esc(u.n) + '">Delete</button></span></div>').join('');
+  UL = r.users; $('uStat').textContent = UL.length + ' / 8'; drawUsers();
+}
+function drawUsers() {
+  $('uList').innerHTML = UL.map((u, i) => {
+    const me = u.n.toLowerCase() === A.u.toLowerCase(), open = A.sel === u.n;
+    return '<div class="urow"><button class="nm" data-sel="' + esc(u.n) + '" style="all:unset;cursor:pointer;flex:1 1 100%;font-weight:600">' + (i + 1) + ') ' + esc(u.n) +
+      (u.a ? '<span class="tag">yönetici</span>' : '') + (me ? '<span class="tag" style="color:var(--mute)">sen</span>' : '') + ' <span style="color:var(--mute);font-weight:400">' + (open ? '▴' : '▾') + '</span></button>' +
+      (open ? '<div class="uacts"><button data-a="ren" data-u="' + esc(u.n) + '">Adını değiştir</button><button data-a="pin" data-u="' + esc(u.n) + '">PIN değiştir</button>' +
+        '<button data-a="adm" data-v="' + (u.a ? 0 : 1) + '" data-u="' + esc(u.n) + '">' + (u.a ? 'Yöneticiliği kaldır' : 'Yönetici yap') + '</button>' +
+        '<button class="danger" data-a="del" data-u="' + esc(u.n) + '">Sil</button></div>' : '') + '</div>';
+  }).join('');
 }
 $('uList').addEventListener('click', async e => {
-  const b = e.target.closest('button'); if (!b) return;
-  const nu = b.dataset.u; let r;
-  if (b.dataset.a === 'ren') { const nn = prompt('New name for ' + nu + ':', nu); if (!nn || nn === nu) return; r = await authCall('rename', { nu, nn: nn.trim() });
-    if (r.ok && nu.toLowerCase() === A.u.toLowerCase()) { A.u = nn.trim(); store.set('au', A.u); $('meLbl').textContent = 'Signed in as ' + A.u + (A.admin ? ' · admin' : ''); } }
-  if (b.dataset.a === 'pin') { const np = prompt('New PIN for ' + nu + ' (4–32 characters):'); if (np === null) return; r = await authCall('pass', { nu, np }); }
-  if (b.dataset.a === 'adm') { r = await authCall('setadmin', { nu, admin: b.dataset.v === '1' }); }
-  if (b.dataset.a === 'del') { if (!confirm('Delete user ' + nu + '?')) return; r = await authCall('del', { nu }); }
-  if (r && !r.ok) alert(ERR[r.err] || r.err);
-  if (r && r.ok && b.dataset.a === 'adm' && nu.toLowerCase() === A.u.toLowerCase() && b.dataset.v === '0') { setSession({ u: A.u, tok: A.tok, admin: false }); return; }
-  if (r && r.ok && b.dataset.a === 'del' && nu.toLowerCase() === A.u.toLowerCase()) { setSession(null); showAuth('login'); return; }
-  loadUsers(); loadAudit();
+  const sel = e.target.closest('[data-sel]'); if (sel) { A.sel = A.sel === sel.dataset.sel ? '' : sel.dataset.sel; drawUsers(); return; }
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const nu = b.dataset.u, me = nu.toLowerCase() === A.u.toLowerCase(); let r;
+  if (b.dataset.a === 'ren') { const nn = prompt(nu + ' için yeni ad:', nu); if (!nn || nn.trim() === nu) return; r = await authCall('rename', { nu, nn: nn.trim() });
+    if (r.ok && me) { A.u = nn.trim(); store.set('au', A.u); $('meLbl').textContent = 'Giriş yapan: ' + A.u + (A.admin ? ' (yönetici)' : ''); } }
+  if (b.dataset.a === 'pin') { const np = prompt(nu + ' için yeni PIN (en az 4 karakter):'); if (np === null) return; r = await authCall('pass', { nu, np }); if (r.ok) alert('PIN değişti.'); }
+  if (b.dataset.a === 'adm') { if (!confirm(nu + (b.dataset.v === '1' ? ' yönetici yapılsın mı?' : ' artık yönetici olmasın mı?'))) return; r = await authCall('setadmin', { nu, admin: b.dataset.v === '1' }); }
+  if (b.dataset.a === 'del') { if (!confirm(nu + ' silinsin mi? Bu geri alınamaz.')) return; r = await authCall('del', { nu }); }
+  if (r && !r.ok) { alert(ERR[r.err] || r.err); return; }
+  if (r && r.ok && b.dataset.a === 'adm' && me && b.dataset.v === '0') { setSession({ u: A.u, tok: A.tok, admin: false }); return; }
+  if (r && r.ok && b.dataset.a === 'del' && me) { setSession(null); showAuth('login'); return; }
+  A.sel = ''; loadUsers();
 });
 $('addForm').addEventListener('submit', async e => {
   e.preventDefault();
   const r = await authCall('add', { nu: $('nuName').value.trim(), np: $('nuPin').value, admin: $('nuAdmin').checked });
   if (!r.ok) { alert(ERR[r.err] || r.err); return; }
-  $('nuName').value = ''; $('nuPin').value = ''; $('nuAdmin').checked = false; loadUsers(); loadAudit();
+  alert($('nuName').value.trim() + ' eklendi.');
+  $('nuName').value = ''; $('nuPin').value = ''; $('nuAdmin').checked = false; A.open = 'users'; renderAcct(); loadUsers();
 });
-const EV = { login: 'signed in', login_fail: 'failed sign-in', logout: 'signed out', setup: 'created the first admin', user_add: 'added user', user_del: 'deleted user',
-  user_rename: 'renamed user', pin_change: 'changed PIN of', admin_on: 'made admin:', admin_off: 'removed admin from', users_reset: 'all users were reset on the device' };
+const EV = { login: 'giriş yaptı', login_fail: 'giriş başarısız', logout: 'çıkış yaptı', setup: 'ilk yöneticiyi oluşturdu', user_add: 'kullanıcı ekledi:', user_del: 'kullanıcı sildi:',
+  user_rename: 'adını değiştirdi:', pin_change: 'PIN değiştirdi:', admin_on: 'yönetici yaptı:', admin_off: 'yöneticiliği kaldırdı:', users_reset: 'tüm kullanıcılar cihazdan silindi', phone_pair: 'telefon eşleştirildi (QR)' };
+const DET = { 'wrong PIN': 'yanlış PIN', 'unknown user': 'bilinmeyen kullanıcı' };
 async function loadAudit() {
+  $('aLog').innerHTML = '<div class="note">Yükleniyor…</div>';
   const r = await authCall('audit');
   if (!r.ok) { $('aLog').innerHTML = '<div class="note">' + esc(ERR[r.err] || r.err) + '</div>'; return; }
-  if (!r.log.length) { $('aLog').innerHTML = '<div class="note">No activity yet.</div>'; return; }
+  if (!r.log.length) { $('aLog').innerHTML = '<div class="note">Henüz kayıt yok.</div>'; return; }
   $('aLog').innerHTML = r.log.map(l => {
-    const [ts, who, what, ...rest] = l.split(','); const det = rest.join(',');
-    const t = +ts ? new Date(+ts * 1000).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'time unknown';
-    return '<div><b>' + esc(who) + '</b> ' + esc(EV[what] || what) + (det && what !== 'setup' && what !== 'users_reset' ? ' <b>' + esc(det) + '</b>' : '') + '<div class="t">' + t + '</div></div>';
+    const [ts, who, what, ...rest] = l.split(','); let det = rest.join(','); det = DET[det] || det;
+    const t = +ts ? new Date(+ts * 1000).toLocaleString('tr-TR', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'saat bilinmiyor';
+    const whoTxt = who === 'device' ? 'Cihaz' : who === '?' ? 'Bilinmeyen' : who;
+    return '<div><b>' + esc(whoTxt) + '</b> ' + esc(EV[what] || what) + (det && what !== 'setup' && what !== 'users_reset' && what !== 'phone_pair' ? ' <b>' + esc(det) + '</b>' : '') + '<div class="t">' + t + '</div></div>';
   }).join('');
 }
 $('aRefresh').onclick = loadAudit;
 setSession(A.tok ? { u: A.u, tok: A.tok, admin: A.admin } : null);
 
-if (window.mqtt) connect(); else setConn('Library failed to load', 'off');
+if (window.mqtt) connect(); else setConn('Kütüphane yüklenemedi', 'off');
 }
 </script>
 </body>
