@@ -226,7 +226,7 @@ input[type=time]{background:#27221e;border:1px solid var(--line);border-radius:1
       <form id="addForm" autocomplete="off" hidden>
         <label class="field"><span>Yeni kullanıcının adı</span><input id="nuName" maxlength="16" autocapitalize="words"></label>
         <label class="field"><span>PIN (en az 4 karakter)</span><input id="nuPin" type="password" maxlength="32" autocomplete="new-password"></label>
-        <label class="chk"><input type="checkbox" id="nuAdmin"> Yönetici olsun (kullanıcıları yönetebilir)</label>
+        <div class="note">Yeni kullanıcılar termostatı kullanabilir; kullanıcıları sadece yönetici yönetir.</div>
         <button class="save" type="submit">Ekle</button>
       </form>
     </div>
@@ -634,7 +634,7 @@ $('rLoc').onclick = () => {
 // ================= GIRIS + KULLANICILAR (termostatta saklanir) =================
 const A = { u: store.get('au', ''), tok: store.get('atok', ''), admin: store.get('aadm', '') === '1', mode: 'login', pend: new Map(), ready: false, open: '', sel: '' };
 const ERR = { bad: 'Ad ya da PIN yanlış.', locked: 'Çok fazla yanlış deneme. 1 dakika bekle.', name: 'Ad: 1–16 karakter; harf, rakam, boşluk, - _ .', pin: 'PIN: 4–32 karakter, virgül olmasın.',
-  exists: 'Bu ad zaten var.', full: 'En fazla 8 kullanıcı olabilir.', lastadmin: 'En az bir yönetici kalmalı.', perm: 'Bunu sadece yönetici yapabilir.', nouser: 'Kullanıcı bulunamadı.', auth: 'Lütfen tekrar giriş yap.', timeout: 'Termostat cevap vermedi.' };
+  exists: 'Bu ad zaten var.', full: 'En fazla 8 kullanıcı olabilir.', lastadmin: 'En az bir yönetici kalmalı.', perm: 'Bunu sadece yönetici yapabilir.', oneadmin: 'Sadece ilk kullanıcı yöneticidir; bu değiştirilemez.', nouser: 'Kullanıcı bulunamadı.', auth: 'Lütfen tekrar giriş yap.', timeout: 'Termostat cevap vermedi.' };
 function authCall(op, extra) {
   return new Promise(res => {
     if (!client || !client.connected) return res({ err: 'timeout' });
@@ -716,8 +716,7 @@ function drawUsers() {
     return '<div class="urow"><button class="nm" data-sel="' + esc(u.n) + '" style="all:unset;cursor:pointer;flex:1 1 100%;font-weight:600">' + (i + 1) + ') ' + esc(u.n) +
       (u.a ? '<span class="tag">yönetici</span>' : '') + (me ? '<span class="tag" style="color:var(--mute)">sen</span>' : '') + ' <span style="color:var(--mute);font-weight:400">' + (open ? '▴' : '▾') + '</span></button>' +
       (open ? '<div class="uacts"><button data-a="ren" data-u="' + esc(u.n) + '">Adını değiştir</button><button data-a="pin" data-u="' + esc(u.n) + '">PIN değiştir</button>' +
-        '<button data-a="adm" data-v="' + (u.a ? 0 : 1) + '" data-u="' + esc(u.n) + '">' + (u.a ? 'Yöneticiliği kaldır' : 'Yönetici yap') + '</button>' +
-        '<button class="danger" data-a="del" data-u="' + esc(u.n) + '">Sil</button></div>' : '') + '</div>';
+        (u.a ? '' : '<button class="danger" data-a="del" data-u="' + esc(u.n) + '">Sil</button>') + '</div>' : '') + '</div>';
   }).join('');
 }
 $('uList').addEventListener('click', async e => {
@@ -727,19 +726,17 @@ $('uList').addEventListener('click', async e => {
   if (b.dataset.a === 'ren') { const nn = prompt(nu + ' için yeni ad:', nu); if (!nn || nn.trim() === nu) return; r = await authCall('rename', { nu, nn: nn.trim() });
     if (r.ok && me) { A.u = nn.trim(); store.set('au', A.u); $('meLbl').textContent = 'Giriş yapan: ' + A.u + (A.admin ? ' (yönetici)' : ''); } }
   if (b.dataset.a === 'pin') { const np = prompt(nu + ' için yeni PIN (en az 4 karakter):'); if (np === null) return; r = await authCall('pass', { nu, np }); if (r.ok) alert('PIN değişti.'); }
-  if (b.dataset.a === 'adm') { if (!confirm(nu + (b.dataset.v === '1' ? ' yönetici yapılsın mı?' : ' artık yönetici olmasın mı?'))) return; r = await authCall('setadmin', { nu, admin: b.dataset.v === '1' }); }
   if (b.dataset.a === 'del') { if (!confirm(nu + ' silinsin mi? Bu geri alınamaz.')) return; r = await authCall('del', { nu }); }
   if (r && !r.ok) { alert(ERR[r.err] || r.err); return; }
-  if (r && r.ok && b.dataset.a === 'adm' && me && b.dataset.v === '0') { setSession({ u: A.u, tok: A.tok, admin: false }); return; }
   if (r && r.ok && b.dataset.a === 'del' && me) { setSession(null); showAuth('login'); return; }
   A.sel = ''; loadUsers();
 });
 $('addForm').addEventListener('submit', async e => {
   e.preventDefault();
-  const r = await authCall('add', { nu: $('nuName').value.trim(), np: $('nuPin').value, admin: $('nuAdmin').checked });
+  const r = await authCall('add', { nu: $('nuName').value.trim(), np: $('nuPin').value });
   if (!r.ok) { alert(ERR[r.err] || r.err); return; }
   alert($('nuName').value.trim() + ' eklendi.');
-  $('nuName').value = ''; $('nuPin').value = ''; $('nuAdmin').checked = false; A.open = 'users'; renderAcct(); loadUsers();
+  $('nuName').value = ''; $('nuPin').value = ''; A.open = 'users'; renderAcct(); loadUsers();
 });
 const EV = { login: 'giriş yaptı', login_fail: 'giriş başarısız', logout: 'çıkış yaptı', setup: 'ilk yöneticiyi oluşturdu', user_add: 'kullanıcı ekledi:', user_del: 'kullanıcı sildi:',
   user_rename: 'adını değiştirdi:', pin_change: 'PIN değiştirdi:', admin_on: 'yönetici yaptı:', admin_off: 'yöneticiliği kaldırdı:', users_reset: 'tüm kullanıcılar cihazdan silindi', phone_pair: 'telefon eşleştirildi (QR)' };
