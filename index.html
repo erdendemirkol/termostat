@@ -19,6 +19,7 @@
    TYPE: Inter Tight, big tabular numerals. LAYOUT: one column, dial first, controls under the thumb, schedule and settings below. */
 :root{--bg:#14110f;--panel:#1e1a17;--line:#2e2924;--ink:#f3efe9;--mute:#a39a90;--heat:#ff8a3d;--cool:#6db3ff;--ok:#58d68d;--bad:#ff6b6b}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}   /* .field{display:block} gibi kurallar hidden'i ezmesin */
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Inter Tight",system-ui,-apple-system,sans-serif}
 body{padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 24px);overflow-x:clip}
 .wrap{max-width:520px;margin:0 auto;padding:0 18px}
