@@ -190,6 +190,38 @@ input[type=time]{background:#27221e;border:1px solid var(--line);border-radius:1
     <div class="rbtns" style="margin-top:12px"><button id="bLog">Battery log (CSV)</button><button id="bClr">Clear battery log</button></div>
     <div class="note" id="bStat"></div>
   </div>
+<style>
+.urow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.urow:first-child{border-top:0}
+.urow .nm{flex:1 1 100%;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.urow .tag{font-size:12px;color:var(--heat);margin-left:6px;font-weight:500}
+.ubtns{display:flex;gap:6px;flex:1 1 100%}
+.ubtns button{flex:1}
+.ubtns button{min-height:40px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:#27221e;font-size:13px}
+.ubtns button.danger{color:var(--bad)}
+.alog{margin-top:10px;max-height:320px;overflow:auto;font-size:13px}
+.alog div{padding:7px 0;border-top:1px solid var(--line)}
+.alog div:first-child{border-top:0}
+.alog .t{color:var(--mute);font-size:12px}
+.chk{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px}
+.chk input{width:20px;height:20px}
+</style>
+  <div class="card lock" id="acct">
+    <div class="hd"><h2>Account</h2><span class="note" id="meLbl" style="margin:0"></span></div>
+    <div class="rbtns" style="margin-top:6px"><button id="myPin">Change my PIN</button><button id="signOut">Sign out</button></div>
+    <div id="adminBox" hidden>
+      <div class="hd" style="margin-top:18px"><h2>Users</h2><span class="note" id="uStat" style="margin:0"></span></div>
+      <div id="uList"></div>
+      <form id="addForm" autocomplete="off">
+        <label class="field"><span>New user name</span><input id="nuName" maxlength="16" autocapitalize="words"></label>
+        <label class="field"><span>PIN (4–32 characters)</span><input id="nuPin" type="password" maxlength="32" autocomplete="new-password"></label>
+        <label class="chk"><input type="checkbox" id="nuAdmin"> Admin (can manage users)</label>
+        <button class="save" type="submit">Add user</button>
+      </form>
+      <div class="hd" style="margin-top:18px"><h2>Activity log</h2><button class="hold" id="aRefresh" style="display:inline-block;margin:0">Refresh</button></div>
+      <div class="alog" id="aLog"><div class="note">Sign-ins and user changes appear here.</div></div>
+    </div>
+  </div>
   <p class="note" style="text-align:center;margin-top:18px">Works at home and away · via your EMQX broker</p>
 </div>
 
@@ -213,6 +245,18 @@ input[type=time]{background:#27221e;border:1px solid var(--line);border-radius:1
     <div class="err" id="fErr"></div>
     <button class="save" type="submit">Connect</button>
     <button type="button" class="hold" id="closeSheet" style="display:block">Cancel</button>
+  </form>
+</div>
+
+<div class="sheet" id="aSheet" role="dialog" aria-modal="true" aria-labelledby="aT">
+  <form class="box" id="authForm" autocomplete="on">
+    <h3 id="aT">Sign in</h3>
+    <div class="note" id="aSub">Use your name and PIN.</div>
+    <label class="field"><span>Name</span><input id="aName" autocomplete="username" autocapitalize="words" maxlength="16"></label>
+    <label class="field"><span>PIN</span><input id="aPin" type="password" autocomplete="current-password" maxlength="32"></label>
+    <label class="field" id="aPin2W" hidden><span>Repeat PIN</span><input id="aPin2" type="password" autocomplete="new-password" maxlength="32"></label>
+    <div class="err" id="aErr"></div>
+    <button class="save" type="submit" id="aBtn">Sign in</button>
   </form>
 </div>
 
@@ -240,7 +284,7 @@ function connect() {
   if (client) { try { client.end(true); } catch (e) {} }
   setConn('Connecting…');
   client = mqtt.connect('wss://' + host + ':8084/mqtt', { username: user, password: pass, clientId: 'phone-' + Math.random().toString(16).slice(2, 10), reconnectPeriod: 4000, connectTimeout: 8000, clean: true });
-  client.on('connect', () => { applyOnline(); setConn(online ? 'Online' : 'Broker OK', online ? 'on' : ''); client.subscribe(BASE + '/+', { qos: 1 }); setTimeout(loadReport, 1500); });
+  client.on('connect', () => { applyOnline(); setConn(online ? 'Online' : 'Broker OK', online ? 'on' : ''); client.subscribe(BASE + '/+', { qos: 1 }, () => authInit()); });
   client.on('reconnect', () => setConn('Reconnecting…'));
   client.on('offline', () => { setConn('Offline', 'off'); applyOnline(); });
   client.on('close', applyOnline);
@@ -251,12 +295,13 @@ function connect() {
     let d; try { d = JSON.parse(text); } catch (e) { return; }
     if (key === 'log') { onLog(d); return; }
     if (key === 'blog') { onBlog(d); return; }
+    if (key === 'auth') { onAuth(d); return; }
     if (key === 'durum') { st = d; renderState(); if (cfg) renderCfg(); if (!isLive()) applyOnline(); }
     if (key === 'program') { prog = d; if (!draft) draft = JSON.parse(JSON.stringify(d)); renderSched(); }
     if (key === 'ayar') { cfg = d; renderCfg(); }
   });
 }
-function send(obj) { if (client && client.connected) client.publish(BASE + '/komut', JSON.stringify(obj), { qos: 1 }); }
+function send(obj) { if (A.tok) obj.tok = A.tok; if (client && client.connected) client.publish(BASE + '/komut', JSON.stringify(obj), { qos: 1 }); }
 
 function isLive() { return online && client && client.connected; }
 function lastSeen() {
@@ -551,6 +596,108 @@ $('rLoc').onclick = () => {
   navigator.geolocation.getCurrentPosition(pos => { store.set('lat', pos.coords.latitude.toFixed(3)); store.set('lon', pos.coords.longitude.toFixed(3)); R.out.clear(); rStatus('Location saved'); loadReport(); },
     () => rStatus('Location denied – using Mountain View'));
 };
+
+// ================= SIGN-IN + USERS (stored on the thermostat) =================
+const A = { u: store.get('au', ''), tok: store.get('atok', ''), admin: store.get('aadm', '') === '1', mode: 'login', pend: new Map(), ready: false };
+const ERR = { bad: 'Wrong name or PIN.', locked: 'Too many wrong tries. Wait 1 minute.', name: 'Name: 1–16 letters, numbers, space, - _ .', pin: 'PIN: 4–32 characters, no commas.',
+  exists: 'That name is already taken.', full: 'User limit reached (8).', lastadmin: 'Keep at least one admin.', perm: 'Only an admin can do that.', nouser: 'User not found.', auth: 'Please sign in again.', timeout: 'Thermostat did not answer.' };
+function authCall(op, extra) {
+  return new Promise(res => {
+    if (!client || !client.connected) return res({ err: 'timeout' });
+    const rid = Math.random().toString(36).slice(2, 10);
+    const t = setTimeout(() => { A.pend.delete(rid); res({ err: 'timeout' }); }, 8000);
+    A.pend.set(rid, d => { clearTimeout(t); res(d); });
+    const a = Object.assign({ op, rid }, extra || {}); if (A.tok && !a.tok) a.tok = A.tok;
+    client.publish(BASE + '/komut', JSON.stringify({ auth: a }), { qos: 1 });
+  });
+}
+function onAuth(d) {
+  const cb = d.rid && A.pend.get(d.rid);
+  if (cb) { A.pend.delete(d.rid); cb(d); return; }
+  if (d.op === 'cmd' && d.err === 'auth' && A.ready) { setSession(null); showAuth('login', ERR.auth); }
+}
+function setSession(r) {
+  A.u = r ? r.u : ''; A.tok = r ? r.tok : ''; A.admin = !!(r && r.admin);
+  store.set('au', A.u); store.set('atok', A.tok); store.set('aadm', A.admin ? '1' : '');
+  $('meLbl').textContent = A.u ? 'Signed in as ' + A.u + (A.admin ? ' · admin' : '') : '';
+  $('adminBox').hidden = !A.admin;
+  if (A.admin) { loadUsers(); loadAudit(); }
+}
+function showAuth(mode, msg) {
+  A.mode = mode;
+  $('aT').textContent = mode === 'setup' ? 'Create the first user' : 'Sign in';
+  $('aSub').textContent = mode === 'setup' ? 'No users yet. This first user becomes the admin.' : 'Use your name and PIN.';
+  $('aPin2W').hidden = mode !== 'setup'; $('aBtn').textContent = mode === 'setup' ? 'Create admin' : 'Sign in';
+  $('aErr').textContent = msg || ''; if (A.u && mode === 'login') $('aName').value = A.u;
+  $('aPin').value = ''; $('aPin2').value = ''; $('aSheet').classList.add('show');
+}
+async function authInit() {
+  if (A.ready && A.tok) { loadReport(); return; }
+  const info = await authCall('info');
+  if (info.err) { setTimeout(authInit, 5000); return; }          // cihaz cevrimdisi: tekrar dene
+  if (info.setup) { setSession(null); A.ready = true; showAuth('setup'); return; }
+  if (A.tok) { const w = await authCall('who'); if (w.ok) { setSession(w); A.ready = true; loadReport(); return; } }
+  setSession(null); A.ready = true; showAuth('login');
+}
+$('authForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const u = $('aName').value.trim(), p = $('aPin').value;
+  if (A.mode === 'setup' && p !== $('aPin2').value) { $('aErr').textContent = 'PINs do not match.'; return; }
+  $('aErr').textContent = 'Please wait…';
+  const r = await authCall(A.mode === 'setup' ? 'setup' : 'login', { u, p });
+  if (!r.ok) { $('aErr').textContent = ERR[r.err] || ('Error: ' + r.err); return; }
+  setSession(r); $('aSheet').classList.remove('show'); loadReport();
+});
+$('signOut').onclick = async () => { await authCall('logout'); setSession(null); showAuth('login'); };
+$('myPin').onclick = async () => {
+  const np = prompt('New PIN (4–32 characters):'); if (np === null) return;
+  if (np !== prompt('Repeat the new PIN:')) { alert('PINs do not match.'); return; }
+  const r = await authCall('pass', { np }); alert(r.ok ? 'PIN changed.' : (ERR[r.err] || r.err));
+};
+async function loadUsers() {
+  $('uStat').textContent = 'Loading…';
+  const r = await authCall('list');
+  if (!r.ok) { $('uStat').textContent = ERR[r.err] || r.err; return; }
+  $('uStat').textContent = r.users.length + ' / 8';
+  $('uList').innerHTML = r.users.map(u => '<div class="urow"><span class="nm">' + esc(u.n) + (u.a ? '<span class="tag">admin</span>' : '') +
+    (u.n.toLowerCase() === A.u.toLowerCase() ? '<span class="tag" style="color:var(--mute)">you</span>' : '') + '</span><span class="ubtns">' +
+    '<button data-a="ren" data-u="' + esc(u.n) + '">Rename</button><button data-a="pin" data-u="' + esc(u.n) + '">PIN</button>' +
+    '<button data-a="adm" data-v="' + (u.a ? 0 : 1) + '" data-u="' + esc(u.n) + '">' + (u.a ? 'User' : 'Admin') + '</button>' +
+    '<button class="danger" data-a="del" data-u="' + esc(u.n) + '">Delete</button></span></div>').join('');
+}
+$('uList').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const nu = b.dataset.u; let r;
+  if (b.dataset.a === 'ren') { const nn = prompt('New name for ' + nu + ':', nu); if (!nn || nn === nu) return; r = await authCall('rename', { nu, nn: nn.trim() });
+    if (r.ok && nu.toLowerCase() === A.u.toLowerCase()) { A.u = nn.trim(); store.set('au', A.u); $('meLbl').textContent = 'Signed in as ' + A.u + (A.admin ? ' · admin' : ''); } }
+  if (b.dataset.a === 'pin') { const np = prompt('New PIN for ' + nu + ' (4–32 characters):'); if (np === null) return; r = await authCall('pass', { nu, np }); }
+  if (b.dataset.a === 'adm') { r = await authCall('setadmin', { nu, admin: b.dataset.v === '1' }); }
+  if (b.dataset.a === 'del') { if (!confirm('Delete user ' + nu + '?')) return; r = await authCall('del', { nu }); }
+  if (r && !r.ok) alert(ERR[r.err] || r.err);
+  if (r && r.ok && b.dataset.a === 'adm' && nu.toLowerCase() === A.u.toLowerCase() && b.dataset.v === '0') { setSession({ u: A.u, tok: A.tok, admin: false }); return; }
+  if (r && r.ok && b.dataset.a === 'del' && nu.toLowerCase() === A.u.toLowerCase()) { setSession(null); showAuth('login'); return; }
+  loadUsers(); loadAudit();
+});
+$('addForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const r = await authCall('add', { nu: $('nuName').value.trim(), np: $('nuPin').value, admin: $('nuAdmin').checked });
+  if (!r.ok) { alert(ERR[r.err] || r.err); return; }
+  $('nuName').value = ''; $('nuPin').value = ''; $('nuAdmin').checked = false; loadUsers(); loadAudit();
+});
+const EV = { login: 'signed in', login_fail: 'failed sign-in', logout: 'signed out', setup: 'created the first admin', user_add: 'added user', user_del: 'deleted user',
+  user_rename: 'renamed user', pin_change: 'changed PIN of', admin_on: 'made admin:', admin_off: 'removed admin from', users_reset: 'all users were reset on the device' };
+async function loadAudit() {
+  const r = await authCall('audit');
+  if (!r.ok) { $('aLog').innerHTML = '<div class="note">' + esc(ERR[r.err] || r.err) + '</div>'; return; }
+  if (!r.log.length) { $('aLog').innerHTML = '<div class="note">No activity yet.</div>'; return; }
+  $('aLog').innerHTML = r.log.map(l => {
+    const [ts, who, what, ...rest] = l.split(','); const det = rest.join(',');
+    const t = +ts ? new Date(+ts * 1000).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'time unknown';
+    return '<div><b>' + esc(who) + '</b> ' + esc(EV[what] || what) + (det && what !== 'setup' && what !== 'users_reset' ? ' <b>' + esc(det) + '</b>' : '') + '<div class="t">' + t + '</div></div>';
+  }).join('');
+}
+$('aRefresh').onclick = loadAudit;
+setSession(A.tok ? { u: A.u, tok: A.tok, admin: A.admin } : null);
 
 if (window.mqtt) connect(); else setConn('Library failed to load', 'off');
 }
